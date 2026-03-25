@@ -42,26 +42,56 @@ public static class Seed
     private static async Task SeedAdminUserAsync(
         UserManager<ApplicationUser> userManager)
     {
-        const string adminEmail = "admin@maxandrea.com";
+        await CreateUserIfNotExists(
+            userManager,
+            email:     "admin@maxandrea.com",
+            firstName: "System",
+            lastName:  "Admin",
+            password:  "Admin@2026!",
+            role:      UserRole.Admin);
 
-        if (await userManager.FindByEmailAsync(adminEmail) is not null)
+        await CreateUserIfNotExists(
+            userManager,
+            email:     "frontdesk@maxandrea.com",
+            firstName: "Front",
+            lastName:  "Desk",
+            password:  "FrontDesk@2026!",
+            role:      UserRole.FrontDesk);
+
+        await CreateUserIfNotExists(
+            userManager,
+            email:     "guest@maxandrea.com",
+            firstName: "Test",
+            lastName:  "Guest",
+            password:  "Guest@2026!",
+            role:      UserRole.Customer);
+    }
+
+    private static async Task CreateUserIfNotExists(
+        UserManager<ApplicationUser> userManager,
+        string email,
+        string firstName,
+        string lastName,
+        string password,
+        UserRole role)
+    {
+        if (await userManager.FindByEmailAsync(email) is not null)
             return;
 
-        var admin = new ApplicationUser
+        var user = new ApplicationUser
         {
-            UserName = adminEmail,
-            Email = adminEmail,
-            FirstName = "System",
-            LastName = "Admin",
+            UserName      = email,
+            Email         = email,
+            FirstName     = firstName,
+            LastName      = lastName,
             EmailConfirmed = true,
-            CreatedAt = DateTimeOffset.UtcNow
+            CreatedAt     = DateTimeOffset.UtcNow
         };
 
-        var result = await userManager.CreateAsync(admin, "Admin@2026!");
+        var result = await userManager.CreateAsync(user, password);
 
         if (result.Succeeded)
-            await userManager.AddToRoleAsync(
-                admin, UserRole.Admin.ToString());
+            await userManager.AddToRoleAsync(user, role.ToString());
     }
 
     private static async Task SeedRoomTypesAsync(AppDbContext context)
