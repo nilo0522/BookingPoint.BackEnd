@@ -17,6 +17,15 @@ public sealed class BookingConfiguration
         builder.Property(b => b.SpecialRequests)
             .HasMaxLength(1000);
 
+        builder.Property(b => b.GuestName)
+            .HasMaxLength(200);
+
+        builder.Property(b => b.GuestEmail)
+            .HasMaxLength(200);
+
+        builder.Property(b => b.GuestPhone)
+            .HasMaxLength(50);
+
         builder.HasOne(b => b.Room)
             .WithMany(r => r.Bookings)
             .HasForeignKey(b => b.RoomId)
@@ -25,6 +34,7 @@ public sealed class BookingConfiguration
         builder.HasOne(b => b.User)
             .WithMany()
             .HasForeignKey(b => b.UserId)
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

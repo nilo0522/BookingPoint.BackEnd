@@ -9,12 +9,49 @@ public sealed class CreateBookingDTO
     public string? SpecialRequests { get; set; }
 }
 
+public sealed class CreateOfflineBookingDTO
+{
+    public int RoomId { get; set; }
+    public DateTimeOffset CheckInDate { get; set; }
+    public DateTimeOffset CheckOutDate { get; set; }
+    public int GuestCount { get; set; }
+    public string GuestName { get; set; } = string.Empty;
+    public string? GuestEmail { get; set; }
+    public string? GuestPhone { get; set; }
+    public string? SpecialRequests { get; set; }
+}
+
+public sealed class UpdateBookingStatusDTO
+{
+    public string Status { get; set; } = string.Empty;
+}
+
 public sealed class BookingDTO
 {
     public int Id { get; set; }
     public int RoomId { get; set; }
     public string RoomName { get; set; } = string.Empty;
     public string? RoomImageUrl { get; set; }
+    public DateTimeOffset CheckInDate { get; set; }
+    public DateTimeOffset CheckOutDate { get; set; }
+    public int GuestCount { get; set; }
+    public decimal TotalPrice { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string? SpecialRequests { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+public sealed class AdminBookingDTO
+{
+    public int Id { get; set; }
+    public int RoomId { get; set; }
+    public string RoomName { get; set; } = string.Empty;
+    public string? RoomImageUrl { get; set; }
+    public string? UserId { get; set; }
+    public string? UserEmail { get; set; }
+    public string? GuestName { get; set; }
+    public string? GuestEmail { get; set; }
+    public string? GuestPhone { get; set; }
     public DateTimeOffset CheckInDate { get; set; }
     public DateTimeOffset CheckOutDate { get; set; }
     public int GuestCount { get; set; }

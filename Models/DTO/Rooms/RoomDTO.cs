@@ -1,5 +1,27 @@
 namespace HotelBooking.API.Models.DTO.Rooms;
 
+public sealed class CreateRoomDTO
+{
+    public int HotelId { get; set; }
+    public int RoomTypeId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public decimal PricePerNight { get; set; }
+    public int MaxGuests { get; set; }
+    public string? ImageUrl { get; set; }
+}
+
+public sealed class UpdateRoomDTO
+{
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public decimal PricePerNight { get; set; }
+    public int MaxGuests { get; set; }
+    public int RoomTypeId { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string? ImageUrl { get; set; }
+}
+
 public sealed class RoomDTO
 {
     public int Id { get; set; }
@@ -10,6 +32,21 @@ public sealed class RoomDTO
     public string Status { get; set; } = string.Empty;
     public string RoomTypeName { get; set; } = string.Empty;
     public string? ImageUrl { get; set; }
+}
+
+public sealed class AdminRoomDTO
+{
+    public int Id { get; set; }
+    public int HotelId { get; set; }
+    public int RoomTypeId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public decimal PricePerNight { get; set; }
+    public int MaxGuests { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string RoomTypeName { get; set; } = string.Empty;
+    public string? ImageUrl { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
 }
 
 public sealed class RoomDetailDTO

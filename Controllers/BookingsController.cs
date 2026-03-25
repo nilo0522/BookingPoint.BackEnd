@@ -20,6 +20,8 @@ public class BookingsController : ControllerBase
         _mediator = mediator;
     }
 
+    // ──── Customer ────
+
     [HttpPost]
     public async Task<ActionResult<CommandResult<BookingDTO>>> Create(
         [FromBody] CreateBookingDTO model)
@@ -30,7 +32,7 @@ public class BookingsController : ControllerBase
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }
 
-    [HttpGet]
+    [HttpGet("mine")]
     public async Task<ActionResult<CommandResult<List<BookingDTO>>>> GetMyBookings()
     {
         var result = await _mediator.Send(new GetMyBookingsQuery());
@@ -42,6 +44,39 @@ public class BookingsController : ControllerBase
     public async Task<ActionResult<CommandResult<BookingDetailDTO>>> GetById(int id)
     {
         var result = await _mediator.Send(new GetBookingByIdQuery(id));
+
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    // ──── Admin + Front-Desk ────
+
+    [Authorize(Roles = "Admin,FrontDesk")]
+    [HttpGet]
+    public async Task<ActionResult<CommandResult<List<AdminBookingDTO>>>> GetAllBookings()
+    {
+        var result = await _mediator.Send(new GetAllBookingsQuery());
+
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    [Authorize(Roles = "Admin,FrontDesk")]
+    [HttpPut("{id:int}/status")]
+    public async Task<ActionResult<CommandResult<AdminBookingDTO>>> UpdateStatus(
+        int id, [FromBody] UpdateBookingStatusDTO model)
+    {
+        var result = await _mediator.Send(
+            new UpdateBookingStatusCommand(id, model));
+
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    [Authorize(Roles = "Admin,FrontDesk")]
+    [HttpPost("offline")]
+    public async Task<ActionResult<CommandResult<AdminBookingDTO>>> CreateOffline(
+        [FromBody] CreateOfflineBookingDTO model)
+    {
+        var result = await _mediator.Send(
+            new CreateOfflineBookingCommand(model));
 
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }

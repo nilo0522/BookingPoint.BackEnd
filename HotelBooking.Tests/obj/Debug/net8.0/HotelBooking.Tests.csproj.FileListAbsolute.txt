@@ -178,3 +178,4 @@
 /Users/niloflora/nilo/hotel-booking/backend/HotelBooking.Tests/obj/Debug/net8.0/HotelBooking.Tests.pdb
 /Users/niloflora/nilo/hotel-booking/backend/HotelBooking.Tests/obj/Debug/net8.0/HotelBooking.Tests.genruntimeconfig.cache
 /Users/niloflora/nilo/hotel-booking/backend/HotelBooking.Tests/obj/Debug/net8.0/ref/HotelBooking.Tests.dll
+/Users/niloflora/nilo/hotel-booking/backend/HotelBooking.Tests/obj/Debug/net8.0/HotelBooking.Tests.sourcelink.json
