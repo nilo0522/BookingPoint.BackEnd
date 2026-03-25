@@ -1,0 +1,43 @@
+namespace HotelBooking.API.Models.DTO.Bookings;
+
+public sealed class CreateBookingDTO
+{
+    public int RoomId { get; set; }
+    public DateTimeOffset CheckInDate { get; set; }
+    public DateTimeOffset CheckOutDate { get; set; }
+    public int GuestCount { get; set; }
+    public string? SpecialRequests { get; set; }
+}
+
+public sealed class BookingDTO
+{
+    public int Id { get; set; }
+    public int RoomId { get; set; }
+    public string RoomName { get; set; } = string.Empty;
+    public string? RoomImageUrl { get; set; }
+    public DateTimeOffset CheckInDate { get; set; }
+    public DateTimeOffset CheckOutDate { get; set; }
+    public int GuestCount { get; set; }
+    public decimal TotalPrice { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string? SpecialRequests { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+public sealed class BookingDetailDTO
+{
+    public int Id { get; set; }
+    public int RoomId { get; set; }
+    public string RoomName { get; set; } = string.Empty;
+    public string RoomTypeName { get; set; } = string.Empty;
+    public decimal PricePerNight { get; set; }
+    public List<string> RoomImages { get; set; } = [];
+    public DateTimeOffset CheckInDate { get; set; }
+    public DateTimeOffset CheckOutDate { get; set; }
+    public int Nights { get; set; }
+    public int GuestCount { get; set; }
+    public decimal TotalPrice { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string? SpecialRequests { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}
