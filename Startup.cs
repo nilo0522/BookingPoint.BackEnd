@@ -1,4 +1,6 @@
 using HotelBooking.API.Configurations;
+using HotelBooking.API.Services.ICorePayments;
+using HotelBooking.API.Services.ICorePayments.Interfaces;
 using System.Globalization;
 
 namespace HotelBooking.API;

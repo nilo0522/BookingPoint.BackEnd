@@ -3187,6 +3187,7 @@
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "8.0.13",
           "Microsoft.AspNetCore.OpenApi": "8.0.25",
           "Microsoft.EntityFrameworkCore.SqlServer": "8.0.13",
+          "Newtonsoft.Json": "13.0.1",
           "Serilog.AspNetCore": "8.0.3",
           "Serilog.Sinks.Console": "6.0.0",
           "Swashbuckle.AspNetCore": "6.6.2"
