@@ -82,6 +82,11 @@ public class GetBookingByIdQueryHandler
                     .OrderBy(i => i.SortOrder)
                     .Select(i => i.Url)
                     .ToList(),
+                GuestSalutation = booking.GuestSalutation,
+                GuestFirstName = booking.GuestFirstName,
+                GuestLastName = booking.GuestLastName,
+                GuestEmail = booking.GuestEmail,
+                GuestPhone = booking.GuestPhone,
                 CheckInDate = booking.CheckIn,
                 CheckOutDate = booking.CheckOut,
                 Nights = nights,

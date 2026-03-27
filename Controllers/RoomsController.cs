@@ -5,6 +5,7 @@ using HotelBooking.API.Common.Pagination;
 using HotelBooking.API.Common.Responses;
 using HotelBooking.API.Helpers;
 using HotelBooking.API.Models.DTO.Rooms;
+using HotelBooking.API.Models.DTO.RoomTypes;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -92,6 +93,37 @@ public class RoomsController : ControllerBase
     public async Task<ActionResult<CommandResult<bool>>> Delete(int id)
     {
         var result = await _mediator.Send(new DeleteRoomCommand(id));
+
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    // ──── Room Types (Admin) ────
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("types")]
+    public async Task<ActionResult<CommandResult<RoomTypeDTO>>> CreateRoomType(
+        [FromBody] CreateRoomTypeDTO model)
+    {
+        var result = await _mediator.Send(new CreateRoomTypeCommand(model));
+
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPut("types/{id:int}")]
+    public async Task<ActionResult<CommandResult<RoomTypeDTO>>> UpdateRoomType(
+        int id, [FromBody] UpdateRoomTypeDTO model)
+    {
+        var result = await _mediator.Send(new UpdateRoomTypeCommand(id, model));
+
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpDelete("types/{id:int}")]
+    public async Task<ActionResult<CommandResult<bool>>> DeleteRoomType(int id)
+    {
+        var result = await _mediator.Send(new DeleteRoomTypeCommand(id));
 
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }

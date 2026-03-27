@@ -17,14 +17,33 @@ public sealed class BookingConfiguration
         builder.Property(b => b.SpecialRequests)
             .HasMaxLength(1000);
 
-        builder.Property(b => b.GuestName)
-            .HasMaxLength(200);
+        // Guest information
+        builder.Property(b => b.GuestSalutation)
+            .HasMaxLength(20);
+
+        builder.Property(b => b.GuestFirstName)
+            .HasMaxLength(100);
+
+        builder.Property(b => b.GuestLastName)
+            .HasMaxLength(100);
+
+        builder.Property(b => b.GuestGender)
+            .HasMaxLength(20);
+
+        builder.Property(b => b.GuestNationality)
+            .HasMaxLength(100);
 
         builder.Property(b => b.GuestEmail)
             .HasMaxLength(200);
 
         builder.Property(b => b.GuestPhone)
             .HasMaxLength(50);
+
+        builder.Property(b => b.GuestAddress)
+            .HasMaxLength(500);
+
+        builder.Property(b => b.GuestName)
+            .HasMaxLength(200);
 
         builder.HasOne(b => b.Room)
             .WithMany(r => r.Bookings)

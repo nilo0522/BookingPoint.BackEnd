@@ -2,6 +2,7 @@ using System.Net;
 using HotelBooking.API.Domain.DatabaseContext;
 using HotelBooking.API.Domain.Entities;
 using HotelBooking.API.Domain.Enums;
+using HotelBooking.API.Models.DTO.Amenities;
 using HotelBooking.API.Models.DTO.Rooms;
 using HotelBooking.API.Services;
 using HotelBooking.API.Services.AuditServices;
@@ -127,6 +128,29 @@ public class UpdateRoomCommandHandler
 
         await _context.SaveChangesAsync(cancellationToken);
 
+        // Handle amenities
+        if (dto.AmenityIds is not null)
+        {
+            var existingAmenities = await _context.RoomAmenities
+                .Where(ra => ra.RoomId == room.Id)
+                .ToListAsync(cancellationToken);
+
+            _context.RoomAmenities.RemoveRange(existingAmenities);
+
+            if (dto.AmenityIds.Count > 0)
+            {
+                var newAmenities = dto.AmenityIds.Select(id => new RoomAmenity
+                {
+                    RoomId = room.Id,
+                    AmenityId = id
+                }).ToList();
+
+                await _context.RoomAmenities.AddRangeAsync(newAmenities, cancellationToken);
+            }
+
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+
         _logger.LogInformation("Room #{RoomId} updated: {RoomName}", room.Id, room.Name);
 
         await _audit.LogAsync(
@@ -140,6 +164,19 @@ public class UpdateRoomCommandHandler
             .Where(i => i.RoomId == room.Id)
             .OrderByDescending(i => i.IsPrimary)
             .ThenBy(i => i.SortOrder)
+            .ToListAsync(cancellationToken);
+
+        // Reload amenities for response
+        var updatedAmenities = await _context.RoomAmenities
+            .AsNoTracking()
+            .Include(ra => ra.Amenity)
+            .Where(ra => ra.RoomId == room.Id)
+            .Select(ra => new AmenityDTO
+            {
+                Id = ra.Amenity.Id,
+                Name = ra.Amenity.Name,
+                Icon = ra.Amenity.Icon
+            })
             .ToListAsync(cancellationToken);
 
         return new CommandResult<AdminRoomDTO>
@@ -170,6 +207,7 @@ public class UpdateRoomCommandHandler
                         IsPrimary = i.IsPrimary
                     })
                     .ToList(),
+                Amenities = updatedAmenities,
                 CreatedAt = room.CreatedAt
             }
         };

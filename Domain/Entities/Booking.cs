@@ -13,10 +13,20 @@ public sealed class Booking : BaseEntity
     public BookingStatus Status { get; set; } = BookingStatus.Pending;
     public string? SpecialRequests { get; set; }
 
-    // Offline booking guest info
-    public string? GuestName { get; set; }
+    // Guest information
+    public string? GuestSalutation { get; set; }
+    public string? GuestFirstName { get; set; }
+    public string? GuestLastName { get; set; }
+    public string? GuestGender { get; set; }
+    public DateTimeOffset? GuestBirthdate { get; set; }
+    public string? GuestNationality { get; set; }
     public string? GuestEmail { get; set; }
     public string? GuestPhone { get; set; }
+    public string? GuestAddress { get; set; }
+    public TimeSpan? EstimatedArrivalTime { get; set; }
+
+    // Legacy offline booking field (kept for migration compatibility)
+    public string? GuestName { get; set; }
 
     // Navigation
     public Room Room { get; set; } = null!;

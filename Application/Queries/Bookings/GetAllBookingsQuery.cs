@@ -54,6 +54,8 @@ public class GetAllBookingsQueryHandler
                 UserId = b.UserId,
                 UserEmail = b.User != null ? b.User.Email : null,
                 GuestName = b.GuestName,
+                GuestFirstName = b.GuestFirstName,
+                GuestLastName = b.GuestLastName,
                 GuestEmail = b.GuestEmail,
                 GuestPhone = b.GuestPhone,
                 CheckInDate = b.CheckIn,

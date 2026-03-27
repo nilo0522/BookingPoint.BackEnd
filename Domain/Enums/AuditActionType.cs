@@ -11,5 +11,11 @@ public enum AuditActionType
     RoomCreated,
     RoomUpdated,
     RoomDeleted,
+    RoomTypeCreated,
+    RoomTypeUpdated,
+    RoomTypeDeleted,
+    AmenityCreated,
+    AmenityUpdated,
+    AmenityDeleted,
     RefundRequested
 }

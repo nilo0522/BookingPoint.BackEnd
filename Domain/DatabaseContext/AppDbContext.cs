@@ -29,6 +29,7 @@ public class AppDbContext
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<RoomType> RoomTypes => Set<RoomType>();
     public DbSet<Amenity> Amenities => Set<Amenity>();
+    public DbSet<RoomAmenity> RoomAmenities => Set<RoomAmenity>();
     public DbSet<RoomImage> RoomImages => Set<RoomImage>();
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<Payment> Payments => Set<Payment>();

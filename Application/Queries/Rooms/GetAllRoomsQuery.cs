@@ -3,6 +3,7 @@ using HotelBooking.API.Common.Pagination;
 using HotelBooking.API.Common.Responses;
 using HotelBooking.API.Domain.DatabaseContext;
 using HotelBooking.API.Domain.Enums;
+using HotelBooking.API.Models.DTO.Amenities;
 using HotelBooking.API.Models.DTO.Rooms;
 using HotelBooking.API.Services;
 using MediatR;
@@ -38,6 +39,7 @@ public class GetAllRoomsQueryHandler
             .AsNoTracking()
             .Include(r => r.RoomType)
             .Include(r => r.Images.OrderBy(i => i.SortOrder))
+            .Include(r => r.RoomAmenities).ThenInclude(ra => ra.Amenity)
             .Where(r => r.Status == RoomStatus.Available)
             .AsQueryable();
 
@@ -78,7 +80,15 @@ public class GetAllRoomsQueryHandler
                 ImageUrl = r.Images
                     .OrderBy(i => i.SortOrder)
                     .Select(i => i.Url)
-                    .FirstOrDefault()
+                    .FirstOrDefault(),
+                Amenities = r.RoomAmenities
+                    .Select(ra => new AmenityDTO
+                    {
+                        Id = ra.Amenity.Id,
+                        Name = ra.Amenity.Name,
+                        Icon = ra.Amenity.Icon
+                    })
+                    .ToList()
             })
             .ToPagedResultAsync(request.Pagination, cancellationToken);
 

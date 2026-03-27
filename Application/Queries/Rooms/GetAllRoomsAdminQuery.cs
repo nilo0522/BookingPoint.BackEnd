@@ -2,6 +2,7 @@ using System.Net;
 using HotelBooking.API.Common.Pagination;
 using HotelBooking.API.Common.Responses;
 using HotelBooking.API.Domain.DatabaseContext;
+using HotelBooking.API.Models.DTO.Amenities;
 using HotelBooking.API.Models.DTO.Rooms;
 using HotelBooking.API.Services;
 using MediatR;
@@ -31,6 +32,7 @@ public class GetAllRoomsAdminQueryHandler
             .AsNoTracking()
             .Include(r => r.RoomType)
             .Include(r => r.Images.OrderBy(i => i.SortOrder))
+            .Include(r => r.RoomAmenities).ThenInclude(ra => ra.Amenity)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(request.Status) &&
@@ -74,6 +76,14 @@ public class GetAllRoomsAdminQueryHandler
                     AltText = i.AltText,
                     SortOrder = i.SortOrder,
                     IsPrimary = i.IsPrimary
+                })
+                .ToList(),
+            Amenities = r.RoomAmenities
+                .Select(ra => new AmenityDTO
+                {
+                    Id = ra.Amenity.Id,
+                    Name = ra.Amenity.Name,
+                    Icon = ra.Amenity.Icon
                 })
                 .ToList(),
             CreatedAt = r.CreatedAt

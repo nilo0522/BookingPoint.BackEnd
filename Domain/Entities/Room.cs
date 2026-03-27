@@ -16,5 +16,6 @@ public sealed class Room : BaseEntity
     public Hotel Hotel { get; set; } = null!;
     public RoomType RoomType { get; set; } = null!;
     public ICollection<RoomImage> Images { get; set; } = [];
+    public ICollection<RoomAmenity> RoomAmenities { get; set; } = [];
     public ICollection<Booking> Bookings { get; set; } = [];
 }

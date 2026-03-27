@@ -1,3 +1,5 @@
+using HotelBooking.API.Models.DTO.Amenities;
+
 namespace HotelBooking.API.Models.DTO.Rooms;
 
 public sealed class CreateRoomImageDTO
@@ -17,6 +19,7 @@ public sealed class CreateRoomDTO
     public int MaxGuests { get; set; }
     public string? ImageUrl { get; set; }
     public List<CreateRoomImageDTO>? Images { get; set; }
+    public List<int>? AmenityIds { get; set; }
 }
 
 public sealed class UpdateRoomDTO
@@ -29,6 +32,7 @@ public sealed class UpdateRoomDTO
     public string Status { get; set; } = string.Empty;
     public string? ImageUrl { get; set; }
     public List<CreateRoomImageDTO>? Images { get; set; }
+    public List<int>? AmenityIds { get; set; }
 }
 
 public sealed class RoomDTO
@@ -41,6 +45,7 @@ public sealed class RoomDTO
     public string Status { get; set; } = string.Empty;
     public string RoomTypeName { get; set; } = string.Empty;
     public string? ImageUrl { get; set; }
+    public List<AmenityDTO> Amenities { get; set; } = [];
 }
 
 public sealed class AdminRoomDTO
@@ -56,6 +61,7 @@ public sealed class AdminRoomDTO
     public string RoomTypeName { get; set; } = string.Empty;
     public string? ImageUrl { get; set; }
     public List<RoomImageDTO> Images { get; set; } = [];
+    public List<AmenityDTO> Amenities { get; set; } = [];
     public DateTimeOffset CreatedAt { get; set; }
 }
 
@@ -69,6 +75,7 @@ public sealed class RoomDetailDTO
     public string Status { get; set; } = string.Empty;
     public RoomTypeDTO RoomType { get; set; } = null!;
     public List<RoomImageDTO> Images { get; set; } = [];
+    public List<AmenityDTO> Amenities { get; set; } = [];
 }
 
 public sealed class RoomTypeDTO

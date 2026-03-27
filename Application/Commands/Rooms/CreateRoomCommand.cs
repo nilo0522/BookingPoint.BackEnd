@@ -2,6 +2,7 @@ using System.Net;
 using HotelBooking.API.Domain.DatabaseContext;
 using HotelBooking.API.Domain.Entities;
 using HotelBooking.API.Domain.Enums;
+using HotelBooking.API.Models.DTO.Amenities;
 using HotelBooking.API.Models.DTO.Rooms;
 using HotelBooking.API.Services;
 using HotelBooking.API.Services.AuditServices;
@@ -85,6 +86,31 @@ public class CreateRoomCommandHandler
             await _context.SaveChangesAsync(cancellationToken);
         }
 
+        // Add amenities
+        var amenityDtos = new List<AmenityDTO>();
+        if (dto.AmenityIds is { Count: > 0 })
+        {
+            var amenities = await _context.Amenities
+                .Where(a => dto.AmenityIds.Contains(a.Id))
+                .ToListAsync(cancellationToken);
+
+            var roomAmenities = amenities.Select(a => new RoomAmenity
+            {
+                RoomId = room.Id,
+                AmenityId = a.Id
+            }).ToList();
+
+            await _context.RoomAmenities.AddRangeAsync(roomAmenities, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            amenityDtos = amenities.Select(a => new AmenityDTO
+            {
+                Id = a.Id,
+                Name = a.Name,
+                Icon = a.Icon
+            }).ToList();
+        }
+
         _logger.LogInformation("Room #{RoomId} created: {RoomName}", room.Id, room.Name);
 
         await _audit.LogAsync(
@@ -124,6 +150,7 @@ public class CreateRoomCommandHandler
                         IsPrimary = i.IsPrimary
                     })
                     .ToList(),
+                Amenities = amenityDtos,
                 CreatedAt = room.CreatedAt
             }
         };

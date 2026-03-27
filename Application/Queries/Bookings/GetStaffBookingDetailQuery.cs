@@ -81,8 +81,13 @@ public class GetStaffBookingDetailQueryHandler
                     ? $"{booking.User.FirstName} {booking.User.LastName}".Trim()
                     : null,
                 GuestName = booking.GuestName,
+                GuestFirstName = booking.GuestFirstName,
+                GuestLastName = booking.GuestLastName,
+                GuestSalutation = booking.GuestSalutation,
                 GuestEmail = booking.GuestEmail,
                 GuestPhone = booking.GuestPhone,
+                GuestNationality = booking.GuestNationality,
+                GuestAddress = booking.GuestAddress,
                 CheckInDate = booking.CheckIn,
                 CheckOutDate = booking.CheckOut,
                 Nights = nights,

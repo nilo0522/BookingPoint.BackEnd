@@ -59,6 +59,9 @@ public class GetMyBookingsQueryHandler
                 TotalPrice = b.TotalPrice,
                 Status = b.Status.ToString(),
                 SpecialRequests = b.SpecialRequests,
+                GuestFirstName = b.GuestFirstName,
+                GuestLastName = b.GuestLastName,
+                GuestEmail = b.GuestEmail,
                 CreatedAt = b.CreatedAt
             })
             .ToListAsync(cancellationToken);

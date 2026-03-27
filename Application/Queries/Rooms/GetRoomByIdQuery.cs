@@ -1,5 +1,6 @@
 using System.Net;
 using HotelBooking.API.Domain.DatabaseContext;
+using HotelBooking.API.Models.DTO.Amenities;
 using HotelBooking.API.Models.DTO.Rooms;
 using HotelBooking.API.Services;
 using MediatR;
@@ -28,6 +29,7 @@ public class GetRoomByIdQueryHandler
             .AsNoTracking()
             .Include(r => r.RoomType)
             .Include(r => r.Images.OrderBy(i => i.SortOrder))
+            .Include(r => r.RoomAmenities).ThenInclude(ra => ra.Amenity)
             .FirstOrDefaultAsync(r => r.Id == request.Id, cancellationToken);
 
         if (room is null)
@@ -62,6 +64,14 @@ public class GetRoomByIdQueryHandler
                     AltText = i.AltText,
                     SortOrder = i.SortOrder,
                     IsPrimary = i.IsPrimary
+                })
+                .ToList(),
+            Amenities = room.RoomAmenities
+                .Select(ra => new AmenityDTO
+                {
+                    Id = ra.Amenity.Id,
+                    Name = ra.Amenity.Name,
+                    Icon = ra.Amenity.Icon
                 })
                 .ToList()
         };

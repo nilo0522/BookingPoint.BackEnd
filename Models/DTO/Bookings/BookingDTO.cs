@@ -7,6 +7,22 @@ public sealed class CreateBookingDTO
     public DateTimeOffset CheckOutDate { get; set; }
     public int GuestCount { get; set; }
     public string? SpecialRequests { get; set; }
+
+    // Guest information (required when not authenticated)
+    public string? GuestSalutation { get; set; }
+    public string? GuestFirstName { get; set; }
+    public string? GuestLastName { get; set; }
+    public string? GuestGender { get; set; }
+    public DateTimeOffset? GuestBirthdate { get; set; }
+    public string? GuestNationality { get; set; }
+    public string? GuestEmail { get; set; }
+    public string? GuestPhone { get; set; }
+    public string? GuestAddress { get; set; }
+    public string? EstimatedArrivalTime { get; set; }
+
+    // Optional account creation
+    public bool CreateAccount { get; set; }
+    public string? Password { get; set; }
 }
 
 public sealed class CreateOfflineBookingDTO
@@ -38,6 +54,9 @@ public sealed class BookingDTO
     public decimal TotalPrice { get; set; }
     public string Status { get; set; } = string.Empty;
     public string? SpecialRequests { get; set; }
+    public string? GuestFirstName { get; set; }
+    public string? GuestLastName { get; set; }
+    public string? GuestEmail { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
 }
 
@@ -50,6 +69,8 @@ public sealed class AdminBookingDTO
     public string? UserId { get; set; }
     public string? UserEmail { get; set; }
     public string? GuestName { get; set; }
+    public string? GuestFirstName { get; set; }
+    public string? GuestLastName { get; set; }
     public string? GuestEmail { get; set; }
     public string? GuestPhone { get; set; }
     public DateTimeOffset CheckInDate { get; set; }
@@ -81,6 +102,11 @@ public sealed class BookingDetailDTO
     public decimal PricePerNight { get; set; }
     public int MaxGuests { get; set; }
     public List<string> RoomImages { get; set; } = [];
+    public string? GuestSalutation { get; set; }
+    public string? GuestFirstName { get; set; }
+    public string? GuestLastName { get; set; }
+    public string? GuestEmail { get; set; }
+    public string? GuestPhone { get; set; }
     public DateTimeOffset CheckInDate { get; set; }
     public DateTimeOffset CheckOutDate { get; set; }
     public int Nights { get; set; }
@@ -107,8 +133,13 @@ public sealed class StaffBookingDetailDTO
     public string? UserEmail { get; set; }
     public string? UserName { get; set; }
     public string? GuestName { get; set; }
+    public string? GuestFirstName { get; set; }
+    public string? GuestLastName { get; set; }
+    public string? GuestSalutation { get; set; }
     public string? GuestEmail { get; set; }
     public string? GuestPhone { get; set; }
+    public string? GuestNationality { get; set; }
+    public string? GuestAddress { get; set; }
     public DateTimeOffset CheckInDate { get; set; }
     public DateTimeOffset CheckOutDate { get; set; }
     public int Nights { get; set; }

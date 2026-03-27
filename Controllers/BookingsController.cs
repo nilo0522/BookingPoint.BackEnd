@@ -22,8 +22,9 @@ public class BookingsController : ControllerBase
         _mediator = mediator;
     }
 
-    // ──── Customer ────
+    // ──── Customer / Guest ────
 
+    [AllowAnonymous]
     [HttpPost]
     public async Task<ActionResult<CommandResult<BookingDTO>>> Create(
         [FromBody] CreateBookingDTO model)
