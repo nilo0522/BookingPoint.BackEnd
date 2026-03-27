@@ -4,7 +4,9 @@ using HotelBooking.API.Domain.Entities;
 using HotelBooking.API.Domain.Enums;
 using HotelBooking.API.Models.DTO.Bookings;
 using HotelBooking.API.Services;
+using HotelBooking.API.Services.AuditServices;
 using HotelBooking.API.Services.AuthServices;
+using HotelBooking.API.Services.NotificationServices;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,13 +21,22 @@ public class CreateBookingCommandHandler
 {
     private readonly AppDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly INotificationService _notification;
+    private readonly IAuditService _audit;
+    private readonly ILogger<CreateBookingCommandHandler> _logger;
 
     public CreateBookingCommandHandler(
         AppDbContext context,
-        ICurrentUserService currentUser)
+        ICurrentUserService currentUser,
+        INotificationService notification,
+        IAuditService audit,
+        ILogger<CreateBookingCommandHandler> logger)
     {
         _context = context;
         _currentUser = currentUser;
+        _notification = notification;
+        _audit = audit;
+        _logger = logger;
     }
 
     public async Task<CommandResult<BookingDTO>> Handle(
@@ -40,25 +51,6 @@ public class CreateBookingCommandHandler
             {
                 StatusCode = HttpStatusCode.Unauthorized,
                 Errors = ["Not authenticated."]
-            };
-        }
-
-        // Validate dates
-        if (dto.CheckOutDate <= dto.CheckInDate)
-        {
-            return new CommandResult<BookingDTO>
-            {
-                StatusCode = HttpStatusCode.BadRequest,
-                Errors = ["Check-out date must be after check-in date."]
-            };
-        }
-
-        if (dto.CheckInDate.Date < DateTimeOffset.UtcNow.Date)
-        {
-            return new CommandResult<BookingDTO>
-            {
-                StatusCode = HttpStatusCode.BadRequest,
-                Errors = ["Check-in date cannot be in the past."]
             };
         }
 
@@ -106,6 +98,25 @@ public class CreateBookingCommandHandler
             };
         }
 
+        var hasMaintenanceBlock = await _context.MaintenanceRequests
+            .AnyAsync(m =>
+                m.RoomId == dto.RoomId &&
+                m.IsBlockingRoom &&
+                m.Status != Domain.Enums.MaintenanceStatus.Cancelled &&
+                m.Status != Domain.Enums.MaintenanceStatus.Completed &&
+                m.BlockStart < dto.CheckOutDate &&
+                m.BlockEnd > dto.CheckInDate,
+                cancellationToken);
+
+        if (hasMaintenanceBlock)
+        {
+            return new CommandResult<BookingDTO>
+            {
+                StatusCode = HttpStatusCode.Conflict,
+                Errors = ["Room is blocked for maintenance during the selected dates."]
+            };
+        }
+
         var nights = (dto.CheckOutDate.Date - dto.CheckInDate.Date).Days;
         var totalPrice = nights * room.PricePerNight;
 
@@ -123,6 +134,29 @@ public class CreateBookingCommandHandler
 
         await _context.Bookings.AddAsync(booking, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation(
+            "Booking #{BookingId} created by user {UserId} for Room #{RoomId}",
+            booking.Id,
+            _currentUser.UserId,
+            booking.RoomId);
+
+        await _notification.SendBookingCreatedAsync(new BookingNotification
+        {
+            BookingId = booking.Id,
+            GuestName = _currentUser.Email ?? "Guest",
+            GuestEmail = _currentUser.Email ?? string.Empty,
+            RoomName = room.Name,
+            CheckIn = booking.CheckIn,
+            CheckOut = booking.CheckOut,
+            TotalPrice = booking.TotalPrice
+        });
+
+        await _audit.LogAsync(
+            AuditActionType.BookingCreated,
+            nameof(Booking),
+            booking.Id,
+            $"RoomId={booking.RoomId}");
 
         return new CommandResult<BookingDTO>
         {

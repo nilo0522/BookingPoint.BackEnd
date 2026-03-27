@@ -4,6 +4,7 @@ using HotelBooking.API.Domain.Entities;
 using HotelBooking.API.Domain.Enums;
 using HotelBooking.API.Models.DTO.Bookings;
 using HotelBooking.API.Services;
+using HotelBooking.API.Services.AuditServices;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,10 +18,12 @@ public class CreateOfflineBookingCommandHandler
       IMediatorHandler
 {
     private readonly AppDbContext _context;
+    private readonly IAuditService _audit;
 
-    public CreateOfflineBookingCommandHandler(AppDbContext context)
+    public CreateOfflineBookingCommandHandler(AppDbContext context, IAuditService audit)
     {
         _context = context;
+        _audit = audit;
     }
 
     public async Task<CommandResult<AdminBookingDTO>> Handle(
@@ -28,15 +31,6 @@ public class CreateOfflineBookingCommandHandler
         CancellationToken cancellationToken)
     {
         var dto = request.Booking;
-
-        if (dto.CheckOutDate <= dto.CheckInDate)
-        {
-            return new CommandResult<AdminBookingDTO>
-            {
-                StatusCode = HttpStatusCode.BadRequest,
-                Errors = ["Check-out date must be after check-in date."]
-            };
-        }
 
         var room = await _context.Rooms
             .AsNoTracking()
@@ -81,6 +75,25 @@ public class CreateOfflineBookingCommandHandler
             };
         }
 
+        var hasMaintenanceBlock = await _context.MaintenanceRequests
+            .AnyAsync(m =>
+                m.RoomId == dto.RoomId &&
+                m.IsBlockingRoom &&
+                m.Status != Domain.Enums.MaintenanceStatus.Cancelled &&
+                m.Status != Domain.Enums.MaintenanceStatus.Completed &&
+                m.BlockStart < dto.CheckOutDate &&
+                m.BlockEnd > dto.CheckInDate,
+                cancellationToken);
+
+        if (hasMaintenanceBlock)
+        {
+            return new CommandResult<AdminBookingDTO>
+            {
+                StatusCode = HttpStatusCode.Conflict,
+                Errors = ["Room is blocked for maintenance during the selected dates."]
+            };
+        }
+
         var nights = (dto.CheckOutDate.Date - dto.CheckInDate.Date).Days;
         var totalPrice = nights * room.PricePerNight;
 
@@ -101,6 +114,12 @@ public class CreateOfflineBookingCommandHandler
 
         await _context.Bookings.AddAsync(booking, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
+
+        await _audit.LogAsync(
+            AuditActionType.OfflineBookingCreated,
+            nameof(Booking),
+            booking.Id,
+            $"RoomId={booking.RoomId}, GuestName={booking.GuestName}");
 
         return new CommandResult<AdminBookingDTO>
         {

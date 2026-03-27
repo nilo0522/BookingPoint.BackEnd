@@ -1,4 +1,6 @@
 using System.Net;
+using HotelBooking.API.Common.Pagination;
+using HotelBooking.API.Common.Responses;
 using HotelBooking.API.Domain.DatabaseContext;
 using HotelBooking.API.Domain.Enums;
 using HotelBooking.API.Models.DTO.Rooms;
@@ -8,10 +10,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HotelBooking.API.Application.Queries.Rooms;
 
-public record GetAllRoomsQuery : IRequest<CommandResult<List<RoomDTO>>>;
+public record GetAllRoomsQuery(
+    PaginationParams Pagination,
+    decimal? MinPrice,
+    decimal? MaxPrice,
+    int? MinGuests,
+    int? RoomTypeId,
+    string? Sort)
+    : IRequest<CommandResult<PagedResult<RoomDTO>>>;
 
 public class GetAllRoomsQueryHandler
-    : IRequestHandler<GetAllRoomsQuery, CommandResult<List<RoomDTO>>>,
+    : IRequestHandler<GetAllRoomsQuery, CommandResult<PagedResult<RoomDTO>>>,
       IMediatorHandler
 {
     private readonly AppDbContext _context;
@@ -21,16 +30,42 @@ public class GetAllRoomsQueryHandler
         _context = context;
     }
 
-    public async Task<CommandResult<List<RoomDTO>>> Handle(
+    public async Task<CommandResult<PagedResult<RoomDTO>>> Handle(
         GetAllRoomsQuery request,
         CancellationToken cancellationToken)
     {
-        var rooms = await _context.Rooms
+        var query = _context.Rooms
             .AsNoTracking()
             .Include(r => r.RoomType)
             .Include(r => r.Images.OrderBy(i => i.SortOrder))
             .Where(r => r.Status == RoomStatus.Available)
-            .OrderBy(r => r.PricePerNight)
+            .AsQueryable();
+
+        // Price filters
+        if (request.MinPrice.HasValue)
+            query = query.Where(r => r.PricePerNight >= request.MinPrice.Value);
+
+        if (request.MaxPrice.HasValue)
+            query = query.Where(r => r.PricePerNight <= request.MaxPrice.Value);
+
+        // Guest capacity filter
+        if (request.MinGuests.HasValue)
+            query = query.Where(r => r.MaxGuests >= request.MinGuests.Value);
+
+        // Room type filter
+        if (request.RoomTypeId.HasValue)
+            query = query.Where(r => r.RoomTypeId == request.RoomTypeId.Value);
+
+        // Sorting
+        query = request.Sort?.ToLowerInvariant() switch
+        {
+            "price-desc" => query.OrderByDescending(r => r.PricePerNight),
+            "name" => query.OrderBy(r => r.Name),
+            "guests" => query.OrderByDescending(r => r.MaxGuests),
+            _ => query.OrderBy(r => r.PricePerNight), // default: price-asc
+        };
+
+        var pagedResult = await query
             .Select(r => new RoomDTO
             {
                 Id = r.Id,
@@ -45,12 +80,12 @@ public class GetAllRoomsQueryHandler
                     .Select(i => i.Url)
                     .FirstOrDefault()
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedResultAsync(request.Pagination, cancellationToken);
 
-        return new CommandResult<List<RoomDTO>>
+        return new CommandResult<PagedResult<RoomDTO>>
         {
             StatusCode = HttpStatusCode.OK,
-            Response = rooms
+            Response = pagedResult
         };
     }
 }

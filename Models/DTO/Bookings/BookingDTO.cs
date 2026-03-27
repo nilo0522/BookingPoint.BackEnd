@@ -61,6 +61,17 @@ public sealed class AdminBookingDTO
     public DateTimeOffset CreatedAt { get; set; }
 }
 
+public sealed class BookingPaymentSummaryDTO
+{
+    public int Id { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public string Currency { get; set; } = string.Empty;
+    public string? PaymentMethod { get; set; }
+    public string? RedirectUrl { get; set; }
+    public DateTimeOffset? PaidAt { get; set; }
+}
+
 public sealed class BookingDetailDTO
 {
     public int Id { get; set; }
@@ -68,7 +79,36 @@ public sealed class BookingDetailDTO
     public string RoomName { get; set; } = string.Empty;
     public string RoomTypeName { get; set; } = string.Empty;
     public decimal PricePerNight { get; set; }
+    public int MaxGuests { get; set; }
     public List<string> RoomImages { get; set; } = [];
+    public DateTimeOffset CheckInDate { get; set; }
+    public DateTimeOffset CheckOutDate { get; set; }
+    public int Nights { get; set; }
+    public int GuestCount { get; set; }
+    public decimal TotalPrice { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public bool CanCancel { get; set; }
+    public string? SpecialRequests { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? UpdatedAt { get; set; }
+    public BookingPaymentSummaryDTO? Payment { get; set; }
+}
+
+public sealed class StaffBookingDetailDTO
+{
+    public int Id { get; set; }
+    public int RoomId { get; set; }
+    public string RoomName { get; set; } = string.Empty;
+    public string RoomTypeName { get; set; } = string.Empty;
+    public decimal PricePerNight { get; set; }
+    public int MaxGuests { get; set; }
+    public List<string> RoomImages { get; set; } = [];
+    public string? UserId { get; set; }
+    public string? UserEmail { get; set; }
+    public string? UserName { get; set; }
+    public string? GuestName { get; set; }
+    public string? GuestEmail { get; set; }
+    public string? GuestPhone { get; set; }
     public DateTimeOffset CheckInDate { get; set; }
     public DateTimeOffset CheckOutDate { get; set; }
     public int Nights { get; set; }
@@ -77,4 +117,6 @@ public sealed class BookingDetailDTO
     public string Status { get; set; } = string.Empty;
     public string? SpecialRequests { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? UpdatedAt { get; set; }
+    public BookingPaymentSummaryDTO? Payment { get; set; }
 }

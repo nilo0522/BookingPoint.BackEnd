@@ -6,6 +6,7 @@ using HotelBooking.API.Models.DTO.Auth;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace HotelBooking.API.Controllers;
 
@@ -20,6 +21,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting("auth")]
     public async Task<ActionResult<CommandResult<LoginUserDTO>>> Login(
         [FromBody] LoginCredentialDTO model)
     {
@@ -30,6 +32,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
+    [EnableRateLimiting("auth")]
     public async Task<ActionResult<CommandResult<RegisterUserResponseDTO>>> Register(
         [FromBody] RegisterUserDTO model)
     {

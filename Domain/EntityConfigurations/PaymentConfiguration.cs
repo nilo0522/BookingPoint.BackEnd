@@ -14,10 +14,26 @@ public sealed class PaymentConfiguration
         builder.Property(p => p.Amount)
             .HasPrecision(10, 2);
 
+        builder.Property(p => p.Currency)
+            .IsRequired()
+            .HasMaxLength(3);
+
+        builder.Property(p => p.PaymentMethod)
+            .HasMaxLength(50);
+
         builder.Property(p => p.TransactionId)
             .HasMaxLength(200);
 
-        builder.Property(p => p.PaymentMethod)
+        builder.Property(p => p.ExternalTransactionId)
+            .HasMaxLength(200);
+
+        builder.Property(p => p.RedirectUrl)
+            .HasMaxLength(2048);
+
+        builder.Property(p => p.OperationId)
+            .HasMaxLength(200);
+
+        builder.Property(p => p.ProviderStatus)
             .HasMaxLength(50);
 
         builder.HasOne(p => p.Booking)

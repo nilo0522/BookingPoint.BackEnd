@@ -1,6 +1,8 @@
 using HotelBooking.API.Application;
 using HotelBooking.API.Application.Commands.Rooms;
 using HotelBooking.API.Application.Queries.Rooms;
+using HotelBooking.API.Common.Pagination;
+using HotelBooking.API.Common.Responses;
 using HotelBooking.API.Helpers;
 using HotelBooking.API.Models.DTO.Rooms;
 using MediatR;
@@ -22,9 +24,16 @@ public class RoomsController : ControllerBase
     // ──── Public ────
 
     [HttpGet]
-    public async Task<ActionResult<CommandResult<List<RoomDTO>>>> GetAll()
+    public async Task<ActionResult<CommandResult<PagedResult<RoomDTO>>>> GetAll(
+        [FromQuery] PaginationParams pagination,
+        [FromQuery] decimal? minPrice,
+        [FromQuery] decimal? maxPrice,
+        [FromQuery] int? minGuests,
+        [FromQuery] int? roomTypeId,
+        [FromQuery] string? sort)
     {
-        var result = await _mediator.Send(new GetAllRoomsQuery());
+        var result = await _mediator.Send(
+            new GetAllRoomsQuery(pagination, minPrice, maxPrice, minGuests, roomTypeId, sort));
 
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }
@@ -49,9 +58,11 @@ public class RoomsController : ControllerBase
 
     [Authorize(Roles = "Admin")]
     [HttpGet("admin")]
-    public async Task<ActionResult<CommandResult<List<AdminRoomDTO>>>> GetAllAdmin()
+    public async Task<ActionResult<CommandResult<PagedResult<AdminRoomDTO>>>> GetAllAdmin(
+        [FromQuery] PaginationParams pagination,
+        [FromQuery] string? status)
     {
-        var result = await _mediator.Send(new GetAllRoomsAdminQuery());
+        var result = await _mediator.Send(new GetAllRoomsAdminQuery(pagination, status));
 
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }

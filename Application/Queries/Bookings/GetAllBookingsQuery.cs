@@ -1,4 +1,6 @@
 using System.Net;
+using HotelBooking.API.Common.Pagination;
+using HotelBooking.API.Common.Responses;
 using HotelBooking.API.Domain.DatabaseContext;
 using HotelBooking.API.Models.DTO.Bookings;
 using HotelBooking.API.Services;
@@ -7,10 +9,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HotelBooking.API.Application.Queries.Bookings;
 
-public record GetAllBookingsQuery : IRequest<CommandResult<List<AdminBookingDTO>>>;
+public record GetAllBookingsQuery(PaginationParams Pagination, string? Status)
+    : IRequest<CommandResult<PagedResult<AdminBookingDTO>>>;
 
 public class GetAllBookingsQueryHandler
-    : IRequestHandler<GetAllBookingsQuery, CommandResult<List<AdminBookingDTO>>>,
+    : IRequestHandler<GetAllBookingsQuery, CommandResult<PagedResult<AdminBookingDTO>>>,
       IMediatorHandler
 {
     private readonly AppDbContext _context;
@@ -20,15 +23,24 @@ public class GetAllBookingsQueryHandler
         _context = context;
     }
 
-    public async Task<CommandResult<List<AdminBookingDTO>>> Handle(
+    public async Task<CommandResult<PagedResult<AdminBookingDTO>>> Handle(
         GetAllBookingsQuery request,
         CancellationToken cancellationToken)
     {
-        var bookings = await _context.Bookings
+        var query = _context.Bookings
             .AsNoTracking()
             .Include(b => b.Room)
                 .ThenInclude(r => r.Images.OrderBy(i => i.SortOrder))
             .Include(b => b.User)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(request.Status) &&
+            Enum.TryParse<Domain.Enums.BookingStatus>(request.Status, true, out var statusFilter))
+        {
+            query = query.Where(b => b.Status == statusFilter);
+        }
+
+        var pagedResult = await query
             .OrderByDescending(b => b.CreatedAt)
             .Select(b => new AdminBookingDTO
             {
@@ -52,12 +64,12 @@ public class GetAllBookingsQueryHandler
                 SpecialRequests = b.SpecialRequests,
                 CreatedAt = b.CreatedAt
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedResultAsync(request.Pagination, cancellationToken);
 
-        return new CommandResult<List<AdminBookingDTO>>
+        return new CommandResult<PagedResult<AdminBookingDTO>>
         {
             StatusCode = HttpStatusCode.OK,
-            Response = bookings
+            Response = pagedResult
         };
     }
 }

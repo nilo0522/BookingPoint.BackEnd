@@ -13,7 +13,8 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
-
+rules.md
+start.sh
 # Visual Studio cache/options
 .vs/
 .vscode/

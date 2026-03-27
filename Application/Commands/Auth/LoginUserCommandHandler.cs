@@ -30,16 +30,6 @@ public class LoginUserCommandHandler
         LoginUserCommand request,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.Login.Email) ||
-            string.IsNullOrWhiteSpace(request.Login.Password))
-        {
-            return new CommandResult<LoginUserDTO>
-            {
-                StatusCode = HttpStatusCode.BadRequest,
-                Errors = ["Email and Password are required."]
-            };
-        }
-
         var user = await _userManager.FindByEmailAsync(request.Login.Email);
 
         if (user is null || !user.IsActive)

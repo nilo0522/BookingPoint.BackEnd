@@ -1,8 +1,10 @@
 using System.Net;
 using HotelBooking.API.Domain.DatabaseContext;
+using HotelBooking.API.Domain.Entities;
 using HotelBooking.API.Domain.Enums;
 using HotelBooking.API.Models.DTO.Rooms;
 using HotelBooking.API.Services;
+using HotelBooking.API.Services.AuditServices;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,10 +18,17 @@ public class UpdateRoomCommandHandler
       IMediatorHandler
 {
     private readonly AppDbContext _context;
+    private readonly IAuditService _audit;
+    private readonly ILogger<UpdateRoomCommandHandler> _logger;
 
-    public UpdateRoomCommandHandler(AppDbContext context)
+    public UpdateRoomCommandHandler(
+        AppDbContext context,
+        IAuditService audit,
+        ILogger<UpdateRoomCommandHandler> logger)
     {
         _context = context;
+        _audit = audit;
+        _logger = logger;
     }
 
     public async Task<CommandResult<AdminRoomDTO>> Handle(
@@ -70,28 +79,68 @@ public class UpdateRoomCommandHandler
         room.RoomTypeId = dto.RoomTypeId;
         room.Status = status;
 
-        // Update primary image if provided
-        if (!string.IsNullOrWhiteSpace(dto.ImageUrl))
+        // Handle images: prefer new Images list, fall back to legacy ImageUrl
+        if (dto.Images is { Count: > 0 })
+        {
+            _context.RoomImages.RemoveRange(room.Images);
+
+            var newImages = new List<RoomImage>();
+            for (var i = 0; i < dto.Images.Count; i++)
+            {
+                var img = dto.Images[i];
+                newImages.Add(new RoomImage
+                {
+                    RoomId = room.Id,
+                    Url = img.Url,
+                    AltText = img.AltText ?? room.Name,
+                    SortOrder = i,
+                    IsPrimary = img.IsPrimary
+                });
+            }
+
+            if (!newImages.Any(i => i.IsPrimary) && newImages.Count > 0)
+                newImages[0].IsPrimary = true;
+
+            await _context.RoomImages.AddRangeAsync(newImages, cancellationToken);
+        }
+        else if (!string.IsNullOrWhiteSpace(dto.ImageUrl))
         {
             var existingImage = room.Images.FirstOrDefault();
             if (existingImage is not null)
             {
                 existingImage.Url = dto.ImageUrl;
+                existingImage.IsPrimary = true;
             }
             else
             {
-                var image = new Domain.Entities.RoomImage
+                var image = new RoomImage
                 {
                     RoomId = room.Id,
                     Url = dto.ImageUrl,
                     AltText = room.Name,
-                    SortOrder = 0
+                    SortOrder = 0,
+                    IsPrimary = true
                 };
                 await _context.RoomImages.AddAsync(image, cancellationToken);
             }
         }
 
         await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation("Room #{RoomId} updated: {RoomName}", room.Id, room.Name);
+
+        await _audit.LogAsync(
+            AuditActionType.RoomUpdated,
+            nameof(Room),
+            room.Id);
+
+        // Reload images for response
+        var updatedImages = await _context.RoomImages
+            .AsNoTracking()
+            .Where(i => i.RoomId == room.Id)
+            .OrderByDescending(i => i.IsPrimary)
+            .ThenBy(i => i.SortOrder)
+            .ToListAsync(cancellationToken);
 
         return new CommandResult<AdminRoomDTO>
         {
@@ -108,10 +157,19 @@ public class UpdateRoomCommandHandler
                 MaxGuests = room.MaxGuests,
                 Status = room.Status.ToString(),
                 RoomTypeName = roomType.Name,
-                ImageUrl = dto.ImageUrl ?? room.Images
-                    .OrderBy(i => i.SortOrder)
+                ImageUrl = updatedImages
                     .Select(i => i.Url)
                     .FirstOrDefault(),
+                Images = updatedImages
+                    .Select(i => new RoomImageDTO
+                    {
+                        Id = i.Id,
+                        Url = i.Url,
+                        AltText = i.AltText,
+                        SortOrder = i.SortOrder,
+                        IsPrimary = i.IsPrimary
+                    })
+                    .ToList(),
                 CreatedAt = room.CreatedAt
             }
         };

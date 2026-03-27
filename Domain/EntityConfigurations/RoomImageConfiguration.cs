@@ -18,6 +18,9 @@ public sealed class RoomImageConfiguration
         builder.Property(ri => ri.AltText)
             .HasMaxLength(200);
 
+        builder.Property(ri => ri.IsPrimary)
+            .HasDefaultValue(false);
+
         builder.HasOne(ri => ri.Room)
             .WithMany(r => r.Images)
             .HasForeignKey(ri => ri.RoomId)

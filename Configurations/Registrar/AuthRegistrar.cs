@@ -28,8 +28,13 @@ public sealed class AuthRegistrar : IRegistrar
             })
             .AddJwtBearer(options =>
             {
+                var isDevelopment = string.Equals(
+                    Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
+                    "Development",
+                    StringComparison.OrdinalIgnoreCase);
+
                 options.SaveToken = true;
-                options.RequireHttpsMetadata = false;
+                options.RequireHttpsMetadata = !isDevelopment;
                 options.TokenValidationParameters =
                     new TokenValidationParameters
                     {

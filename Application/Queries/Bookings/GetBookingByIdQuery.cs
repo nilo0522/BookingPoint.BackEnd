@@ -1,5 +1,6 @@
 using System.Net;
 using HotelBooking.API.Domain.DatabaseContext;
+using HotelBooking.API.Domain.Enums;
 using HotelBooking.API.Models.DTO.Bookings;
 using HotelBooking.API.Services;
 using HotelBooking.API.Services.AuthServices;
@@ -38,15 +39,21 @@ public class GetBookingByIdQueryHandler
             };
         }
 
-        var booking = await _context.Bookings
+        var isPrivileged = _currentUser.Role is "Admin" or "FrontDesk";
+
+        var query = _context.Bookings
             .AsNoTracking()
             .Include(b => b.Room)
                 .ThenInclude(r => r.RoomType)
             .Include(b => b.Room)
                 .ThenInclude(r => r.Images.OrderBy(i => i.SortOrder))
-            .FirstOrDefaultAsync(
-                b => b.Id == request.Id && b.UserId == _currentUser.UserId,
-                cancellationToken);
+            .Include(b => b.Payment)
+            .Where(b => b.Id == request.Id);
+
+        if (!isPrivileged)
+            query = query.Where(b => b.UserId == _currentUser.UserId);
+
+        var booking = await query.FirstOrDefaultAsync(cancellationToken);
 
         if (booking is null)
         {
@@ -58,6 +65,7 @@ public class GetBookingByIdQueryHandler
         }
 
         var nights = (booking.CheckOut.Date - booking.CheckIn.Date).Days;
+        var canCancel = booking.Status is BookingStatus.Pending or BookingStatus.Confirmed;
 
         return new CommandResult<BookingDetailDTO>
         {
@@ -69,6 +77,7 @@ public class GetBookingByIdQueryHandler
                 RoomName = booking.Room.Name,
                 RoomTypeName = booking.Room.RoomType.Name,
                 PricePerNight = booking.Room.PricePerNight,
+                MaxGuests = booking.Room.MaxGuests,
                 RoomImages = booking.Room.Images
                     .OrderBy(i => i.SortOrder)
                     .Select(i => i.Url)
@@ -79,8 +88,20 @@ public class GetBookingByIdQueryHandler
                 GuestCount = booking.GuestCount,
                 TotalPrice = booking.TotalPrice,
                 Status = booking.Status.ToString(),
+                CanCancel = canCancel,
                 SpecialRequests = booking.SpecialRequests,
-                CreatedAt = booking.CreatedAt
+                CreatedAt = booking.CreatedAt,
+                UpdatedAt = booking.UpdatedAt,
+                Payment = booking.Payment is null ? null : new BookingPaymentSummaryDTO
+                {
+                    Id = booking.Payment.Id,
+                    Status = booking.Payment.Status.ToString(),
+                    Amount = booking.Payment.Amount,
+                    Currency = booking.Payment.Currency,
+                    PaymentMethod = booking.Payment.PaymentMethod,
+                    RedirectUrl = booking.Payment.RedirectUrl,
+                    PaidAt = booking.Payment.PaidAt
+                }
             }
         };
     }

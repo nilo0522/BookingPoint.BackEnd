@@ -1,8 +1,10 @@
 using System.Net;
 using HotelBooking.API.Domain.DatabaseContext;
+using HotelBooking.API.Domain.Entities;
 using HotelBooking.API.Domain.Enums;
 using HotelBooking.API.Models.DTO.Bookings;
 using HotelBooking.API.Services;
+using HotelBooking.API.Services.AuditServices;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,24 +18,24 @@ public class UpdateBookingStatusCommandHandler
       IMediatorHandler
 {
     private readonly AppDbContext _context;
+    private readonly IAuditService _audit;
+    private readonly ILogger<UpdateBookingStatusCommandHandler> _logger;
 
-    public UpdateBookingStatusCommandHandler(AppDbContext context)
+    public UpdateBookingStatusCommandHandler(
+        AppDbContext context,
+        IAuditService audit,
+        ILogger<UpdateBookingStatusCommandHandler> logger)
     {
         _context = context;
+        _audit = audit;
+        _logger = logger;
     }
 
     public async Task<CommandResult<AdminBookingDTO>> Handle(
         UpdateBookingStatusCommand request,
         CancellationToken cancellationToken)
     {
-        if (!Enum.TryParse<BookingStatus>(request.Status.Status, true, out var newStatus))
-        {
-            return new CommandResult<AdminBookingDTO>
-            {
-                StatusCode = HttpStatusCode.BadRequest,
-                Errors = ["Invalid booking status. Valid values: Pending, Confirmed, Cancelled, CheckedIn, CheckedOut."]
-            };
-        }
+        var newStatus = Enum.Parse<BookingStatus>(request.Status.Status, true);
 
         var booking = await _context.Bookings
             .Include(b => b.Room)
@@ -63,6 +65,18 @@ public class UpdateBookingStatusCommandHandler
 
         booking.Status = newStatus;
         await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation(
+            "Booking #{BookingId} status updated from {OldStatus} to {NewStatus}",
+            booking.Id,
+            request.Status.Status,
+            newStatus);
+
+        await _audit.LogAsync(
+            AuditActionType.BookingStatusUpdated,
+            nameof(Booking),
+            booking.Id,
+            $"OldStatus={request.Status.Status}, NewStatus={newStatus}");
 
         return new CommandResult<AdminBookingDTO>
         {

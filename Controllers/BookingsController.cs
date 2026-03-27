@@ -1,6 +1,8 @@
 using HotelBooking.API.Application;
 using HotelBooking.API.Application.Commands.Bookings;
 using HotelBooking.API.Application.Queries.Bookings;
+using HotelBooking.API.Common.Pagination;
+using HotelBooking.API.Common.Responses;
 using HotelBooking.API.Helpers;
 using HotelBooking.API.Models.DTO.Bookings;
 using MediatR;
@@ -48,13 +50,32 @@ public class BookingsController : ControllerBase
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }
 
+    [HttpPut("{id:int}/cancel")]
+    public async Task<ActionResult<CommandResult<BookingDetailDTO>>> CancelMyBooking(int id)
+    {
+        var result = await _mediator.Send(new CancelMyBookingCommand(id));
+
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
     // ──── Admin + Front-Desk ────
 
     [Authorize(Roles = "Admin,FrontDesk")]
     [HttpGet]
-    public async Task<ActionResult<CommandResult<List<AdminBookingDTO>>>> GetAllBookings()
+    public async Task<ActionResult<CommandResult<PagedResult<AdminBookingDTO>>>> GetAllBookings(
+        [FromQuery] PaginationParams pagination,
+        [FromQuery] string? status)
     {
-        var result = await _mediator.Send(new GetAllBookingsQuery());
+        var result = await _mediator.Send(new GetAllBookingsQuery(pagination, status));
+
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    [Authorize(Roles = "Admin,FrontDesk")]
+    [HttpGet("{id:int}/staff")]
+    public async Task<ActionResult<CommandResult<StaffBookingDetailDTO>>> GetStaffDetail(int id)
+    {
+        var result = await _mediator.Send(new GetStaffBookingDetailQuery(id));
 
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }

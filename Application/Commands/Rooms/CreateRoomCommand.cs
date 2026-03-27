@@ -4,6 +4,7 @@ using HotelBooking.API.Domain.Entities;
 using HotelBooking.API.Domain.Enums;
 using HotelBooking.API.Models.DTO.Rooms;
 using HotelBooking.API.Services;
+using HotelBooking.API.Services.AuditServices;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,10 +18,17 @@ public class CreateRoomCommandHandler
       IMediatorHandler
 {
     private readonly AppDbContext _context;
+    private readonly IAuditService _audit;
+    private readonly ILogger<CreateRoomCommandHandler> _logger;
 
-    public CreateRoomCommandHandler(AppDbContext context)
+    public CreateRoomCommandHandler(
+        AppDbContext context,
+        IAuditService audit,
+        ILogger<CreateRoomCommandHandler> logger)
     {
         _context = context;
+        _audit = audit;
+        _logger = logger;
     }
 
     public async Task<CommandResult<AdminRoomDTO>> Handle(
@@ -69,20 +77,20 @@ public class CreateRoomCommandHandler
         await _context.Rooms.AddAsync(room, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
 
-        // Add image if provided
-        if (!string.IsNullOrWhiteSpace(dto.ImageUrl))
+        // Add images from Images list or legacy single ImageUrl
+        var images = BuildImageList(dto, room);
+        if (images.Count > 0)
         {
-            var image = new RoomImage
-            {
-                RoomId = room.Id,
-                Url = dto.ImageUrl,
-                AltText = room.Name,
-                SortOrder = 0
-            };
-
-            await _context.RoomImages.AddAsync(image, cancellationToken);
+            await _context.RoomImages.AddRangeAsync(images, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
         }
+
+        _logger.LogInformation("Room #{RoomId} created: {RoomName}", room.Id, room.Name);
+
+        await _audit.LogAsync(
+            AuditActionType.RoomCreated,
+            nameof(Room),
+            room.Id);
 
         return new CommandResult<AdminRoomDTO>
         {
@@ -99,9 +107,63 @@ public class CreateRoomCommandHandler
                 MaxGuests = room.MaxGuests,
                 Status = room.Status.ToString(),
                 RoomTypeName = roomType.Name,
-                ImageUrl = dto.ImageUrl,
+                ImageUrl = images
+                    .OrderByDescending(i => i.IsPrimary)
+                    .ThenBy(i => i.SortOrder)
+                    .Select(i => i.Url)
+                    .FirstOrDefault(),
+                Images = images
+                    .OrderByDescending(i => i.IsPrimary)
+                    .ThenBy(i => i.SortOrder)
+                    .Select(i => new RoomImageDTO
+                    {
+                        Id = i.Id,
+                        Url = i.Url,
+                        AltText = i.AltText,
+                        SortOrder = i.SortOrder,
+                        IsPrimary = i.IsPrimary
+                    })
+                    .ToList(),
                 CreatedAt = room.CreatedAt
             }
         };
+    }
+
+    private static List<RoomImage> BuildImageList(CreateRoomDTO dto, Room room)
+    {
+        var images = new List<RoomImage>();
+
+        if (dto.Images is { Count: > 0 })
+        {
+            for (var i = 0; i < dto.Images.Count; i++)
+            {
+                var img = dto.Images[i];
+                images.Add(new RoomImage
+                {
+                    RoomId = room.Id,
+                    Url = img.Url,
+                    AltText = img.AltText ?? room.Name,
+                    SortOrder = i,
+                    IsPrimary = img.IsPrimary
+                });
+            }
+
+            // Ensure exactly one primary
+            if (!images.Any(i => i.IsPrimary) && images.Count > 0)
+                images[0].IsPrimary = true;
+        }
+        else if (!string.IsNullOrWhiteSpace(dto.ImageUrl))
+        {
+            images.Add(new RoomImage
+            {
+                RoomId = room.Id,
+                Url = dto.ImageUrl,
+                AltText = room.Name,
+                SortOrder = 0,
+                IsPrimary = true
+            });
+        }
+
+        return images;
     }
 }

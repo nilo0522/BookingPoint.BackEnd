@@ -1,34 +1,25 @@
 {
   "format": 1,
   "restore": {
-    "D:\\Repoint_Solutions_Inc\\BookingPoint.BackEnd\\HotelBooking.Tests\\HotelBooking.Tests.csproj": {}
+    "/Users/niloflora/nilo/hotel-booking/backend/HotelBooking.Tests/HotelBooking.Tests.csproj": {}
   },
   "projects": {
-    "D:\\Repoint_Solutions_Inc\\BookingPoint.BackEnd\\HotelBooking.API.csproj": {
+    "/Users/niloflora/nilo/hotel-booking/backend/HotelBooking.API.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\Repoint_Solutions_Inc\\BookingPoint.BackEnd\\HotelBooking.API.csproj",
+        "projectUniqueName": "/Users/niloflora/nilo/hotel-booking/backend/HotelBooking.API.csproj",
         "projectName": "HotelBooking.API",
-        "projectPath": "D:\\Repoint_Solutions_Inc\\BookingPoint.BackEnd\\HotelBooking.API.csproj",
-        "packagesPath": "C:\\Users\\Joever Monceda\\.nuget\\packages\\",
-        "outputPath": "D:\\Repoint_Solutions_Inc\\BookingPoint.BackEnd\\obj\\",
+        "projectPath": "/Users/niloflora/nilo/hotel-booking/backend/HotelBooking.API.csproj",
+        "packagesPath": "/Users/niloflora/.nuget/packages/",
+        "outputPath": "/Users/niloflora/nilo/hotel-booking/backend/obj/",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
-          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
-        ],
         "configFilePaths": [
-          "C:\\Users\\Joever Monceda\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+          "/Users/niloflora/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
         ],
         "sources": {
-          "C:\\IdentiPoint": {},
-          "C:\\LocalNuget": {},
-          "C:\\SignalP": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -41,13 +32,7 @@
           "warnAsError": [
             "NU1605"
           ]
-        },
-        "restoreAuditProperties": {
-          "enableAudit": "true",
-          "auditLevel": "low",
-          "auditMode": "direct"
-        },
-        "SdkAnalysisLevel": "9.0.100"
+        }
       },
       "frameworks": {
         "net8.0": {
@@ -125,43 +110,34 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.101/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/opt/homebrew/Cellar/dotnet@8/8.0.125/libexec/sdk/8.0.125/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "D:\\Repoint_Solutions_Inc\\BookingPoint.BackEnd\\HotelBooking.Tests\\HotelBooking.Tests.csproj": {
+    "/Users/niloflora/nilo/hotel-booking/backend/HotelBooking.Tests/HotelBooking.Tests.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\Repoint_Solutions_Inc\\BookingPoint.BackEnd\\HotelBooking.Tests\\HotelBooking.Tests.csproj",
+        "projectUniqueName": "/Users/niloflora/nilo/hotel-booking/backend/HotelBooking.Tests/HotelBooking.Tests.csproj",
         "projectName": "HotelBooking.Tests",
-        "projectPath": "D:\\Repoint_Solutions_Inc\\BookingPoint.BackEnd\\HotelBooking.Tests\\HotelBooking.Tests.csproj",
-        "packagesPath": "C:\\Users\\Joever Monceda\\.nuget\\packages\\",
-        "outputPath": "D:\\Repoint_Solutions_Inc\\BookingPoint.BackEnd\\HotelBooking.Tests\\obj\\",
+        "projectPath": "/Users/niloflora/nilo/hotel-booking/backend/HotelBooking.Tests/HotelBooking.Tests.csproj",
+        "packagesPath": "/Users/niloflora/.nuget/packages/",
+        "outputPath": "/Users/niloflora/nilo/hotel-booking/backend/HotelBooking.Tests/obj/",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
-          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
-        ],
         "configFilePaths": [
-          "C:\\Users\\Joever Monceda\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+          "/Users/niloflora/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
         ],
         "sources": {
-          "C:\\IdentiPoint": {},
-          "C:\\LocalNuget": {},
-          "C:\\SignalP": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "D:\\Repoint_Solutions_Inc\\BookingPoint.BackEnd\\HotelBooking.API.csproj": {
-                "projectPath": "D:\\Repoint_Solutions_Inc\\BookingPoint.BackEnd\\HotelBooking.API.csproj"
+              "/Users/niloflora/nilo/hotel-booking/backend/HotelBooking.API.csproj": {
+                "projectPath": "/Users/niloflora/nilo/hotel-booking/backend/HotelBooking.API.csproj"
               }
             }
           }
@@ -170,13 +146,7 @@
           "warnAsError": [
             "NU1605"
           ]
-        },
-        "restoreAuditProperties": {
-          "enableAudit": "true",
-          "auditLevel": "low",
-          "auditMode": "direct"
-        },
-        "SdkAnalysisLevel": "9.0.100"
+        }
       },
       "frameworks": {
         "net8.0": {
@@ -231,7 +201,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.101/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/opt/homebrew/Cellar/dotnet@8/8.0.125/libexec/sdk/8.0.125/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

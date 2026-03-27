@@ -1,6 +1,9 @@
 using System.Net;
 using HotelBooking.API.Domain.DatabaseContext;
+using HotelBooking.API.Domain.Entities;
+using HotelBooking.API.Domain.Enums;
 using HotelBooking.API.Services;
+using HotelBooking.API.Services.AuditServices;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,10 +17,12 @@ public class DeleteRoomCommandHandler
       IMediatorHandler
 {
     private readonly AppDbContext _context;
+    private readonly IAuditService _audit;
 
-    public DeleteRoomCommandHandler(AppDbContext context)
+    public DeleteRoomCommandHandler(AppDbContext context, IAuditService audit)
     {
         _context = context;
+        _audit = audit;
     }
 
     public async Task<CommandResult<bool>> Handle(
@@ -39,9 +44,9 @@ public class DeleteRoomCommandHandler
         var hasActiveBookings = await _context.Bookings
             .AnyAsync(b =>
                 b.RoomId == request.Id &&
-                (b.Status == Domain.Enums.BookingStatus.Pending ||
-                 b.Status == Domain.Enums.BookingStatus.Confirmed ||
-                 b.Status == Domain.Enums.BookingStatus.CheckedIn),
+                (b.Status == BookingStatus.Pending ||
+                 b.Status == BookingStatus.Confirmed ||
+                 b.Status == BookingStatus.CheckedIn),
                 cancellationToken);
 
         if (hasActiveBookings)
@@ -53,9 +58,13 @@ public class DeleteRoomCommandHandler
             };
         }
 
-        // Soft delete via SaveChangesAsync interceptor
         _context.Rooms.Remove(room);
         await _context.SaveChangesAsync(cancellationToken);
+
+        await _audit.LogAsync(
+            AuditActionType.RoomDeleted,
+            nameof(Room),
+            request.Id);
 
         return new CommandResult<bool>
         {

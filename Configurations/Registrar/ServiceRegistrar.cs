@@ -1,8 +1,10 @@
 using HotelBooking.API.Common.Abstractions;
 using HotelBooking.API.Common.Time;
+using HotelBooking.API.Services;
+using HotelBooking.API.Services.AuditServices;
 using HotelBooking.API.Services.AuthServices;
-using HotelBooking.API.Services.ICorePayments.Interfaces;
 using HotelBooking.API.Services.ICorePayments;
+using HotelBooking.API.Services.NotificationServices;
 
 namespace HotelBooking.API.Configurations.Registrar;
 
@@ -17,6 +19,8 @@ public sealed class ServiceRegistrar : IRegistrar
 
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
-        services.AddScoped<IPaymentService, ICOREPaymentService>();
+        services.AddHttpClient<IPaymentService, ICOREPaymentService>();
+        services.AddScoped<INotificationService, EmailNotificationService>();
+        services.AddScoped<IAuditService, AuditService>();
     }
 }

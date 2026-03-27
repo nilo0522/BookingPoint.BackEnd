@@ -60,7 +60,8 @@ public class GetRoomByIdQueryHandler
                     Id = i.Id,
                     Url = i.Url,
                     AltText = i.AltText,
-                    SortOrder = i.SortOrder
+                    SortOrder = i.SortOrder,
+                    IsPrimary = i.IsPrimary
                 })
                 .ToList()
         };
