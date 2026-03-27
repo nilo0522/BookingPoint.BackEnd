@@ -11,6 +11,10 @@ public sealed class Room : BaseEntity
     public decimal PricePerNight { get; set; }
     public int MaxGuests { get; set; }
     public RoomStatus Status { get; set; } = RoomStatus.Available;
+    public string? BedSize { get; set; }
+    public string? RoomSize { get; set; }
+    public string? Floor { get; set; }
+    public string? Inclusions { get; set; }
 
     // Navigation
     public Hotel Hotel { get; set; } = null!;

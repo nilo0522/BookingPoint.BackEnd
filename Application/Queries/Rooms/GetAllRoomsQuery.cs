@@ -77,6 +77,8 @@ public class GetAllRoomsQueryHandler
                 MaxGuests = r.MaxGuests,
                 Status = r.Status.ToString(),
                 RoomTypeName = r.RoomType.Name,
+                BedSize = r.BedSize,
+                RoomSize = r.RoomSize,
                 ImageUrl = r.Images
                     .OrderBy(i => i.SortOrder)
                     .Select(i => i.Url)

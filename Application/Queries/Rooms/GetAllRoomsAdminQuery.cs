@@ -61,6 +61,10 @@ public class GetAllRoomsAdminQueryHandler
             MaxGuests = r.MaxGuests,
             Status = r.Status.ToString(),
             RoomTypeName = r.RoomType.Name,
+            BedSize = r.BedSize,
+            RoomSize = r.RoomSize,
+            Floor = r.Floor,
+            Inclusions = r.Inclusions,
             ImageUrl = r.Images
                 .OrderByDescending(i => i.IsPrimary)
                 .ThenBy(i => i.SortOrder)

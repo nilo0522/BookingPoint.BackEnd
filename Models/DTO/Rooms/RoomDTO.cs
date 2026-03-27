@@ -17,6 +17,10 @@ public sealed class CreateRoomDTO
     public string? Description { get; set; }
     public decimal PricePerNight { get; set; }
     public int MaxGuests { get; set; }
+    public string? BedSize { get; set; }
+    public string? RoomSize { get; set; }
+    public string? Floor { get; set; }
+    public string? Inclusions { get; set; }
     public string? ImageUrl { get; set; }
     public List<CreateRoomImageDTO>? Images { get; set; }
     public List<int>? AmenityIds { get; set; }
@@ -30,6 +34,10 @@ public sealed class UpdateRoomDTO
     public int MaxGuests { get; set; }
     public int RoomTypeId { get; set; }
     public string Status { get; set; } = string.Empty;
+    public string? BedSize { get; set; }
+    public string? RoomSize { get; set; }
+    public string? Floor { get; set; }
+    public string? Inclusions { get; set; }
     public string? ImageUrl { get; set; }
     public List<CreateRoomImageDTO>? Images { get; set; }
     public List<int>? AmenityIds { get; set; }
@@ -44,6 +52,8 @@ public sealed class RoomDTO
     public int MaxGuests { get; set; }
     public string Status { get; set; } = string.Empty;
     public string RoomTypeName { get; set; } = string.Empty;
+    public string? BedSize { get; set; }
+    public string? RoomSize { get; set; }
     public string? ImageUrl { get; set; }
     public List<AmenityDTO> Amenities { get; set; } = [];
 }
@@ -59,6 +69,10 @@ public sealed class AdminRoomDTO
     public int MaxGuests { get; set; }
     public string Status { get; set; } = string.Empty;
     public string RoomTypeName { get; set; } = string.Empty;
+    public string? BedSize { get; set; }
+    public string? RoomSize { get; set; }
+    public string? Floor { get; set; }
+    public string? Inclusions { get; set; }
     public string? ImageUrl { get; set; }
     public List<RoomImageDTO> Images { get; set; } = [];
     public List<AmenityDTO> Amenities { get; set; } = [];
@@ -73,6 +87,10 @@ public sealed class RoomDetailDTO
     public decimal PricePerNight { get; set; }
     public int MaxGuests { get; set; }
     public string Status { get; set; } = string.Empty;
+    public string? BedSize { get; set; }
+    public string? RoomSize { get; set; }
+    public string? Floor { get; set; }
+    public string? Inclusions { get; set; }
     public RoomTypeDTO RoomType { get; set; } = null!;
     public List<RoomImageDTO> Images { get; set; } = [];
     public List<AmenityDTO> Amenities { get; set; } = [];

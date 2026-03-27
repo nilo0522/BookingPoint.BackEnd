@@ -49,6 +49,10 @@ public class GetRoomByIdQueryHandler
             PricePerNight = room.PricePerNight,
             MaxGuests = room.MaxGuests,
             Status = room.Status.ToString(),
+            BedSize = room.BedSize,
+            RoomSize = room.RoomSize,
+            Floor = room.Floor,
+            Inclusions = room.Inclusions,
             RoomType = new RoomTypeDTO
             {
                 Id = room.RoomType.Id,

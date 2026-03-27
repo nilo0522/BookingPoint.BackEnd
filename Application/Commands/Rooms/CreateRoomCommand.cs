@@ -72,6 +72,10 @@ public class CreateRoomCommandHandler
             Description = dto.Description,
             PricePerNight = dto.PricePerNight,
             MaxGuests = dto.MaxGuests,
+            BedSize = dto.BedSize,
+            RoomSize = dto.RoomSize,
+            Floor = dto.Floor,
+            Inclusions = dto.Inclusions,
             Status = RoomStatus.Available
         };
 
@@ -133,6 +137,10 @@ public class CreateRoomCommandHandler
                 MaxGuests = room.MaxGuests,
                 Status = room.Status.ToString(),
                 RoomTypeName = roomType.Name,
+                BedSize = room.BedSize,
+                RoomSize = room.RoomSize,
+                Floor = room.Floor,
+                Inclusions = room.Inclusions,
                 ImageUrl = images
                     .OrderByDescending(i => i.IsPrimary)
                     .ThenBy(i => i.SortOrder)

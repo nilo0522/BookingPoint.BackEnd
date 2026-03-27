@@ -79,6 +79,10 @@ public class UpdateRoomCommandHandler
         room.MaxGuests = dto.MaxGuests;
         room.RoomTypeId = dto.RoomTypeId;
         room.Status = status;
+        room.BedSize = dto.BedSize;
+        room.RoomSize = dto.RoomSize;
+        room.Floor = dto.Floor;
+        room.Inclusions = dto.Inclusions;
 
         // Handle images: prefer new Images list, fall back to legacy ImageUrl
         if (dto.Images is { Count: > 0 })
@@ -194,6 +198,10 @@ public class UpdateRoomCommandHandler
                 MaxGuests = room.MaxGuests,
                 Status = room.Status.ToString(),
                 RoomTypeName = roomType.Name,
+                BedSize = room.BedSize,
+                RoomSize = room.RoomSize,
+                Floor = room.Floor,
+                Inclusions = room.Inclusions,
                 ImageUrl = updatedImages
                     .Select(i => i.Url)
                     .FirstOrDefault(),

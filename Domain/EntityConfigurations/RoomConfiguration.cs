@@ -21,6 +21,18 @@ public sealed class RoomConfiguration
         builder.Property(r => r.PricePerNight)
             .HasPrecision(10, 2);
 
+        builder.Property(r => r.BedSize)
+            .HasMaxLength(100);
+
+        builder.Property(r => r.RoomSize)
+            .HasMaxLength(50);
+
+        builder.Property(r => r.Floor)
+            .HasMaxLength(100);
+
+        builder.Property(r => r.Inclusions)
+            .HasMaxLength(2000);
+
         builder.HasOne(r => r.Hotel)
             .WithMany(h => h.Rooms)
             .HasForeignKey(r => r.HotelId)
