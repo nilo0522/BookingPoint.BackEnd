@@ -1,19 +1,23 @@
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
 using HotelBooking.API.Domain.Entities;
 using HotelBooking.API.Models.DTO.Rooms;
+using HotelBooking.API.Models.Settings;
+using Microsoft.Extensions.Options;
 
 namespace HotelBooking.API.Services;
 
 public interface IFileUploadService
 {
     /// <summary>
-    /// Saves an uploaded file to wwwroot/uploads and returns the relative URL (/uploads/xxx.ext).
+    /// Uploads an image to Azure Blob Storage and returns the public CDN URL.
     /// Throws InvalidOperationException if the file is invalid.
     /// </summary>
     Task<string> SaveImageAsync(IFormFile file, CancellationToken ct = default);
 
     /// <summary>
     /// Resolves a mixed list of file uploads + URL references into RoomImage entities.
-    /// Files are persisted to disk; URLs are used as-is.
+    /// Files are uploaded to Azure Blob; URLs are used as-is.
     /// SortOrder is assigned by position; if no item is marked IsPrimary the first one is.
     /// </summary>
     Task<List<RoomImage>> ResolveRoomImagesAsync(
@@ -29,15 +33,28 @@ public sealed class FileUploadService : IFileUploadService
     private static readonly HashSet<string> AllowedExtensions =
         [".jpg", ".jpeg", ".png", ".webp"];
 
+    private static readonly Dictionary<string, string> ContentTypes = new()
+    {
+        [".jpg"]  = "image/jpeg",
+        [".jpeg"] = "image/jpeg",
+        [".png"]  = "image/png",
+        [".webp"] = "image/webp",
+    };
+
     private const long MaxFileSizeBytes = 5 * 1024 * 1024; // 5 MB
 
-    private readonly IWebHostEnvironment _env;
+    private readonly BlobContainerClient _container;
     private readonly ILogger<FileUploadService> _logger;
 
-    public FileUploadService(IWebHostEnvironment env, ILogger<FileUploadService> logger)
+    public FileUploadService(
+        IOptions<BlobStorageSettings> settings,
+        ILogger<FileUploadService> logger)
     {
-        _env = env;
         _logger = logger;
+
+        var cfg = settings.Value;
+        var serviceClient = new BlobServiceClient(cfg.DefaultConnection);
+        _container = serviceClient.GetBlobContainerClient(cfg.Container);
     }
 
     public async Task<string> SaveImageAsync(IFormFile file, CancellationToken ct = default)
@@ -53,22 +70,24 @@ public sealed class FileUploadService : IFileUploadService
             throw new InvalidOperationException(
                 $"'{file.FileName}' has unsupported type '{ext}'. Allowed: {string.Join(", ", AllowedExtensions)}");
 
-        var uploadsDir = Path.Combine(
-            _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"),
-            "uploads");
+        // Ensure container exists and is publicly readable
+        await _container.CreateIfNotExistsAsync(PublicAccessType.Blob, cancellationToken: ct);
 
-        Directory.CreateDirectory(uploadsDir);
+        var blobName = $"rooms/{Guid.NewGuid():N}{ext}";
+        var blobClient = _container.GetBlobClient(blobName);
 
-        var safeName = $"{Guid.NewGuid():N}{ext}";
-        var filePath = Path.Combine(uploadsDir, safeName);
+        var headers = new BlobHttpHeaders
+        {
+            ContentType = ContentTypes.GetValueOrDefault(ext, "application/octet-stream")
+        };
 
-        await using var stream = new FileStream(filePath, FileMode.Create);
-        await file.CopyToAsync(stream, ct);
+        await using var stream = file.OpenReadStream();
+        await blobClient.UploadAsync(stream, new BlobUploadOptions { HttpHeaders = headers }, ct);
 
-        var url = $"/uploads/{safeName}";
+        var url = blobClient.Uri.ToString();
 
         _logger.LogInformation(
-            "Image saved: {OriginalName} -> {Url} ({Size} bytes)",
+            "Image uploaded to Azure Blob: {OriginalName} -> {Url} ({Size} bytes)",
             file.FileName, url, file.Length);
 
         return url;
