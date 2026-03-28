@@ -22,5 +22,6 @@ public sealed class ServiceRegistrar : IRegistrar
         services.AddHttpClient<IPaymentService, ICOREPaymentService>();
         services.AddScoped<INotificationService, EmailNotificationService>();
         services.AddScoped<IAuditService, AuditService>();
+        services.AddScoped<IFileUploadService, FileUploadService>();
     }
 }

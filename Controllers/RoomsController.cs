@@ -78,6 +78,24 @@ public class RoomsController : ControllerBase
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }
 
+    /// <summary>
+    /// Create a room and upload images in a single multipart/form-data request.
+    /// Accepts file uploads (field: "files") and/or URL-based images
+    /// (field: "imageUrls" as a JSON array: [{"url":"...","altText":"...","isPrimary":true}]).
+    /// Amenity IDs are passed as a JSON array string (field: "amenityIds": "[1,2,3]").
+    /// </summary>
+    [Authorize(Roles = "Admin")]
+    [HttpPost("with-images")]
+    [RequestSizeLimit(50 * 1024 * 1024)] // 50 MB total
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<CommandResult<AdminRoomDTO>>> CreateWithImages(
+        [FromForm] CreateRoomWithImagesRequest model)
+    {
+        var result = await _mediator.Send(new CreateRoomWithImagesCommand(model));
+
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
     [Authorize(Roles = "Admin")]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<CommandResult<AdminRoomDTO>>> Update(
@@ -93,6 +111,23 @@ public class RoomsController : ControllerBase
     public async Task<ActionResult<CommandResult<bool>>> Delete(int id)
     {
         var result = await _mediator.Send(new DeleteRoomCommand(id));
+
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    /// <summary>
+    /// Replace ALL images on an existing room.
+    /// Accepts file uploads (field: "files") and/or URL-based images
+    /// (field: "imageUrls" as a JSON array: [{"url":"...","altText":"...","isPrimary":true}]).
+    /// </summary>
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{id:int}/images")]
+    [RequestSizeLimit(50 * 1024 * 1024)] // 50 MB total
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<CommandResult<List<RoomImageDTO>>>> SetImages(
+        int id, [FromForm] SetRoomImagesRequest model)
+    {
+        var result = await _mediator.Send(new SetRoomImagesCommand(id, model));
 
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }

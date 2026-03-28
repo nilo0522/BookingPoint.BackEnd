@@ -35,6 +35,9 @@ services:
       JwtSettings__Issuer: "HotelBooking.API"
       JwtSettings__Audience: "HotelBooking.Client"
       JwtSettings__ExpirationInMinutes: "720"
+      AllowedOrigins__0: "http://localhost:3000"
+      AllowedOrigins__1: "http://localhost:3001"
+      AllowedOrigins__2: "http://localhost:3003"
     depends_on:
       sqlserver:
         condition: service_healthy

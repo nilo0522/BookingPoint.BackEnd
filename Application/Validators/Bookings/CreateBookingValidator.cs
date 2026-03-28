@@ -14,7 +14,13 @@ public sealed class CreateBookingValidator
 
         RuleFor(x => x.Booking.CheckInDate)
             .NotEmpty().WithMessage("Check-in date is required.")
-            .Must(d => d.Date >= DateTimeOffset.UtcNow.Date)
+            .Must(d =>
+            {
+                var pht = TimeZoneInfo.FindSystemTimeZoneById("Asia/Manila");
+                var today = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, pht).Date;
+                var checkIn = TimeZoneInfo.ConvertTimeFromUtc(d.UtcDateTime, pht).Date;
+                return checkIn >= today;
+            })
             .WithMessage("Check-in date cannot be in the past.");
 
         RuleFor(x => x.Booking.CheckOutDate)

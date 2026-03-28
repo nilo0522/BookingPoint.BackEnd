@@ -17,7 +17,7 @@ public class Startup
     {
         var allowedOrigins = Configuration
             .GetSection("AllowedOrigins")
-            .Get<string[]>() ?? ["http://localhost:3000", "http://localhost:3001"];
+            .Get<string[]>() ?? ["http://localhost:3000", "http://localhost:3001","http://localhost:3003"];
 
         services.AddCors(options =>
         {

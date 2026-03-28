@@ -9,6 +9,68 @@ public sealed class CreateRoomImageDTO
     public bool IsPrimary { get; set; }
 }
 
+/// <summary>
+/// Used for multipart/form-data room creation and image management.
+/// Each entry is either a file upload (File != null) or a URL reference (Url != null).
+/// </summary>
+public sealed class RoomImageInputDTO
+{
+    /// <summary>Uploaded file. Mutually exclusive with Url.</summary>
+    public IFormFile? File { get; set; }
+
+    /// <summary>External or previously-uploaded URL. Mutually exclusive with File.</summary>
+    public string? Url { get; set; }
+
+    public string? AltText { get; set; }
+    public bool IsPrimary { get; set; }
+    public int SortOrder { get; set; }
+}
+
+/// <summary>
+/// Bound from multipart/form-data for POST /api/rooms/with-images
+/// </summary>
+public sealed class CreateRoomWithImagesRequest
+{
+    public int HotelId { get; set; }
+    public int RoomTypeId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public decimal PricePerNight { get; set; }
+    public int MaxGuests { get; set; }
+    public string? BedSize { get; set; }
+    public string? RoomSize { get; set; }
+    public string? Floor { get; set; }
+    public string? Inclusions { get; set; }
+
+    /// <summary>File uploads (field name: "files").</summary>
+    public List<IFormFile>? Files { get; set; }
+
+    /// <summary>
+    /// URL-based images as a JSON array string (field name: "imageUrls").
+    /// Each item: { "url": "...", "altText": "...", "isPrimary": true }
+    /// </summary>
+    public string? ImageUrls { get; set; }
+
+    /// <summary>Amenity IDs as a JSON array string (field name: "amenityIds").</summary>
+    public string? AmenityIds { get; set; }
+}
+
+/// <summary>
+/// Bound from multipart/form-data for PUT /api/rooms/{id}/images
+/// Replaces ALL images on the room.
+/// </summary>
+public sealed class SetRoomImagesRequest
+{
+    /// <summary>File uploads (field name: "files").</summary>
+    public List<IFormFile>? Files { get; set; }
+
+    /// <summary>
+    /// URL-based images as a JSON array string (field name: "imageUrls").
+    /// Each item: { "url": "...", "altText": "...", "isPrimary": true, "sortOrder": 0 }
+    /// </summary>
+    public string? ImageUrls { get; set; }
+}
+
 public sealed class CreateRoomDTO
 {
     public int HotelId { get; set; }
