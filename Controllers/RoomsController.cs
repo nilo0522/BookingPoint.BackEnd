@@ -31,10 +31,12 @@ public class RoomsController : ControllerBase
         [FromQuery] decimal? maxPrice,
         [FromQuery] int? minGuests,
         [FromQuery] int? roomTypeId,
-        [FromQuery] string? sort)
+        [FromQuery] string? sort,
+        [FromQuery] DateTimeOffset? checkIn,
+        [FromQuery] DateTimeOffset? checkOut)
     {
         var result = await _mediator.Send(
-            new GetAllRoomsQuery(pagination, minPrice, maxPrice, minGuests, roomTypeId, sort));
+            new GetAllRoomsQuery(pagination, minPrice, maxPrice, minGuests, roomTypeId, sort, checkIn, checkOut));
 
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }

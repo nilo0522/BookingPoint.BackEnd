@@ -37,6 +37,8 @@ public class AppDbContext
     public DbSet<MaintenanceRequest> MaintenanceRequests => Set<MaintenanceRequest>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<RefundRequest> RefundRequests => Set<RefundRequest>();
+    public DbSet<CompanyFolio> CompanyFolios => Set<CompanyFolio>();
+    public DbSet<CompanyFolioItem> CompanyFolioItems => Set<CompanyFolioItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -136,10 +136,13 @@ public sealed class StaffBookingDetailDTO
     public string? GuestFirstName { get; set; }
     public string? GuestLastName { get; set; }
     public string? GuestSalutation { get; set; }
+    public string? GuestGender { get; set; }
+    public DateTimeOffset? GuestBirthdate { get; set; }
     public string? GuestEmail { get; set; }
     public string? GuestPhone { get; set; }
     public string? GuestNationality { get; set; }
     public string? GuestAddress { get; set; }
+    public string? EstimatedArrivalTime { get; set; }
     public DateTimeOffset CheckInDate { get; set; }
     public DateTimeOffset CheckOutDate { get; set; }
     public int Nights { get; set; }

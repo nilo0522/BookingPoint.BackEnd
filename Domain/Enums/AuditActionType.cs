@@ -17,5 +17,7 @@ public enum AuditActionType
     AmenityCreated,
     AmenityUpdated,
     AmenityDeleted,
-    RefundRequested
+    RefundRequested,
+    CompanyFolioCreated,
+    CompanyFolioUpdated
 }
