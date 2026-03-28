@@ -50,47 +50,101 @@ public class GetAllRoomsAdminQueryHandler
             .Take(request.Pagination.PageSize)
             .ToListAsync(cancellationToken);
 
-        var items = rooms.Select(r => new AdminRoomDTO
+        var roomIds = rooms.Select(r => r.Id).ToList();
+        var now = DateTimeOffset.UtcNow;
+
+        // Load active/upcoming bookings for these rooms in one query
+        var relevantBookings = await _context.Bookings
+            .AsNoTracking()
+            .Include(b => b.User)
+            .Where(b => roomIds.Contains(b.RoomId)
+                && b.Status != Domain.Enums.BookingStatus.Cancelled
+                && b.CheckOut >= now)
+            .OrderBy(b => b.CheckIn)
+            .Select(b => new
+            {
+                b.RoomId,
+                b.Id,
+                GuestName = b.User != null
+                    ? (b.User.FirstName + " " + b.User.LastName).Trim()
+                    : (b.GuestFirstName != null
+                        ? (b.GuestFirstName + " " + b.GuestLastName).Trim()
+                        : (b.GuestName ?? "Walk-in Guest")),
+                b.CheckIn,
+                b.CheckOut,
+                Status = b.Status.ToString()
+            })
+            .ToListAsync(cancellationToken);
+
+        var bookingsByRoom = relevantBookings.GroupBy(b => b.RoomId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        var items = rooms.Select(r =>
         {
-            Id = r.Id,
-            HotelId = r.HotelId,
-            RoomTypeId = r.RoomTypeId,
-            Name = r.Name,
-            Description = r.Description,
-            PricePerNight = r.PricePerNight,
-            MaxGuests = r.MaxGuests,
-            Status = r.Status.ToString(),
-            RoomTypeName = r.RoomType.Name,
-            BedSize = r.BedSize,
-            RoomSize = r.RoomSize,
-            Floor = r.Floor,
-            Inclusions = r.Inclusions,
-            ImageUrl = r.Images
-                .OrderByDescending(i => i.IsPrimary)
-                .ThenBy(i => i.SortOrder)
-                .Select(i => i.Url)
-                .FirstOrDefault(),
-            Images = r.Images
-                .OrderByDescending(i => i.IsPrimary)
-                .ThenBy(i => i.SortOrder)
-                .Select(i => new RoomImageDTO
+            bookingsByRoom.TryGetValue(r.Id, out var roomBookings);
+            var current = roomBookings?.FirstOrDefault(b =>
+                b.CheckIn <= now && b.CheckOut >= now);
+            var next = roomBookings?.FirstOrDefault(b =>
+                b.CheckIn > now);
+
+            return new AdminRoomDTO
+            {
+                Id = r.Id,
+                HotelId = r.HotelId,
+                RoomTypeId = r.RoomTypeId,
+                Name = r.Name,
+                Description = r.Description,
+                PricePerNight = r.PricePerNight,
+                MaxGuests = r.MaxGuests,
+                Status = r.Status.ToString(),
+                RoomTypeName = r.RoomType.Name,
+                BedSize = r.BedSize,
+                RoomSize = r.RoomSize,
+                Floor = r.Floor,
+                Inclusions = r.Inclusions,
+                ImageUrl = r.Images
+                    .OrderByDescending(i => i.IsPrimary)
+                    .ThenBy(i => i.SortOrder)
+                    .Select(i => i.Url)
+                    .FirstOrDefault(),
+                Images = r.Images
+                    .OrderByDescending(i => i.IsPrimary)
+                    .ThenBy(i => i.SortOrder)
+                    .Select(i => new RoomImageDTO
+                    {
+                        Id = i.Id,
+                        Url = i.Url,
+                        AltText = i.AltText,
+                        SortOrder = i.SortOrder,
+                        IsPrimary = i.IsPrimary
+                    })
+                    .ToList(),
+                Amenities = r.RoomAmenities
+                    .Select(ra => new AmenityDTO
+                    {
+                        Id = ra.Amenity.Id,
+                        Name = ra.Amenity.Name,
+                        Icon = ra.Amenity.Icon
+                    })
+                    .ToList(),
+                CreatedAt = r.CreatedAt,
+                CurrentBooking = current == null ? null : new RoomBookingSnapshotDTO
                 {
-                    Id = i.Id,
-                    Url = i.Url,
-                    AltText = i.AltText,
-                    SortOrder = i.SortOrder,
-                    IsPrimary = i.IsPrimary
-                })
-                .ToList(),
-            Amenities = r.RoomAmenities
-                .Select(ra => new AmenityDTO
+                    BookingId = current.Id,
+                    GuestName = current.GuestName,
+                    CheckInDate = current.CheckIn,
+                    CheckOutDate = current.CheckOut,
+                    Status = current.Status
+                },
+                NextBooking = next == null ? null : new RoomBookingSnapshotDTO
                 {
-                    Id = ra.Amenity.Id,
-                    Name = ra.Amenity.Name,
-                    Icon = ra.Amenity.Icon
-                })
-                .ToList(),
-            CreatedAt = r.CreatedAt
+                    BookingId = next.Id,
+                    GuestName = next.GuestName,
+                    CheckInDate = next.CheckIn,
+                    CheckOutDate = next.CheckOut,
+                    Status = next.Status
+                }
+            };
         }).ToList();
 
         var pagedResult = new PagedResult<AdminRoomDTO>

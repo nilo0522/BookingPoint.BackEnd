@@ -2,6 +2,8 @@ using System.Text.Json;
 using HotelBooking.API.Application;
 using HotelBooking.API.Application.Commands.Payments;
 using HotelBooking.API.Application.Queries.Payments;
+using HotelBooking.API.Common.Pagination;
+using HotelBooking.API.Common.Responses;
 using HotelBooking.API.Helpers;
 using HotelBooking.API.Models.DTO.Payments;
 using MediatR;
@@ -77,6 +79,23 @@ public class PaymentController : ControllerBase
     {
         var result = await _mediator.Send(
             new GetPaymentByBookingIdQuery(bookingId),
+            cancellationToken);
+
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    /// <summary>
+    /// Get paginated list of all payments (Admin only).
+    /// </summary>
+    [HttpGet]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<CommandResult<PagedResult<AdminPaymentDTO>>>> GetAll(
+        [FromQuery] PaginationParams pagination,
+        [FromQuery] string? status,
+        CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(
+            new GetAllPaymentsQuery(pagination, status),
             cancellationToken);
 
         return ResultHelper.ToObjectResult(result, result.StatusCode);

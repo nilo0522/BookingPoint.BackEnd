@@ -65,9 +65,13 @@ public class BookingsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<CommandResult<PagedResult<AdminBookingDTO>>>> GetAllBookings(
         [FromQuery] PaginationParams pagination,
-        [FromQuery] string? status)
+        [FromQuery] string? status,
+        [FromQuery] string? search,
+        [FromQuery] DateTimeOffset? checkInFrom,
+        [FromQuery] DateTimeOffset? checkInTo,
+        [FromQuery] int? roomId)
     {
-        var result = await _mediator.Send(new GetAllBookingsQuery(pagination, status));
+        var result = await _mediator.Send(new GetAllBookingsQuery(pagination, status, search, checkInFrom, checkInTo, roomId));
 
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }
