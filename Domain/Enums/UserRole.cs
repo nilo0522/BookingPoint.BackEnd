@@ -5,5 +5,10 @@ public enum UserRole
     Customer,
     Admin,
     FrontDesk,
-    Maintenance
+    Maintenance,
+    HotelManager,
+    FrontDeskOfficer,
+    HousekeepingStaff,
+    Chef,
+    SecurityGuard
 }

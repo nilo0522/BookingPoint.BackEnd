@@ -59,13 +59,14 @@ public class RoomsController : ControllerBase
 
     // ──── Admin only ────
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,HotelManager,FrontDeskOfficer,Housekeeping,Maintenance,ITSupport")]
     [HttpGet("admin")]
     public async Task<ActionResult<CommandResult<PagedResult<AdminRoomDTO>>>> GetAllAdmin(
         [FromQuery] PaginationParams pagination,
-        [FromQuery] string? status)
+        [FromQuery] string? status,
+        [FromQuery] string? search)
     {
-        var result = await _mediator.Send(new GetAllRoomsAdminQuery(pagination, status));
+        var result = await _mediator.Send(new GetAllRoomsAdminQuery(pagination, status, search));
 
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }

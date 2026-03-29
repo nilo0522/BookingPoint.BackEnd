@@ -59,6 +59,26 @@ public class BookingsController : ControllerBase
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }
 
+    [HttpGet("{id:int}/invoice")]
+    public async Task<ActionResult<CommandResult<BookingInvoiceDTO>>> GetInvoice(int id)
+    {
+        var result = await _mediator.Send(new GetBookingInvoiceQuery(id));
+
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    [AllowAnonymous]
+    [HttpGet("invoice")]
+    public async Task<ActionResult<CommandResult<BookingInvoiceDTO>>> GetGuestInvoice(
+        [FromQuery] int bookingId,
+        [FromQuery] string email)
+    {
+        var result = await _mediator.Send(
+            new GetGuestBookingInvoiceQuery(bookingId, email));
+
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
     // ──── Admin + Front-Desk ────
 
     [Authorize(Roles = "Admin,FrontDesk")]

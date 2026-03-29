@@ -65,6 +65,7 @@ public sealed class AdminBookingDTO
     public int Id { get; set; }
     public int RoomId { get; set; }
     public string RoomName { get; set; } = string.Empty;
+    public string RoomTypeName { get; set; } = string.Empty;
     public string? RoomImageUrl { get; set; }
     public string? UserId { get; set; }
     public string? UserEmail { get; set; }

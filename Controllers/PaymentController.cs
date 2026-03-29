@@ -36,6 +36,22 @@ public class PaymentController : ControllerBase
     }
 
     /// <summary>
+    /// Initiate payment for a guest booking (no auth required).
+    /// Guest must provide their booking ID and registered email.
+    /// </summary>
+    [HttpPost("guest")]
+    [AllowAnonymous]
+    public async Task<ActionResult<CommandResult<PaymentResponseDTO>>> CreateGuestPayment(
+        [FromBody] CreateGuestPaymentDTO dto,
+        CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(
+            new CreateGuestPaymentCommand(dto.BookingId, dto.Email, dto.PaymentMethod),
+            cancellationToken);
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    /// <summary>
     /// Webhook endpoint called by iCore after payment completes.
     /// Signature is verified inside the handler before any processing occurs.
     /// </summary>

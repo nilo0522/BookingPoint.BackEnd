@@ -39,6 +39,12 @@ public class AppDbContext
     public DbSet<RefundRequest> RefundRequests => Set<RefundRequest>();
     public DbSet<CompanyFolio> CompanyFolios => Set<CompanyFolio>();
     public DbSet<CompanyFolioItem> CompanyFolioItems => Set<CompanyFolioItem>();
+    public DbSet<WebsiteSetting> WebsiteSettings => Set<WebsiteSetting>();
+    public DbSet<HeroSlide> HeroSlides => Set<HeroSlide>();
+    public DbSet<Promotion> Promotions => Set<Promotion>();
+    public DbSet<ServiceItem> ServiceItems => Set<ServiceItem>();
+    public DbSet<SocialLink> SocialLinks => Set<SocialLink>();
+    public DbSet<FeaturedRoom> FeaturedRooms => Set<FeaturedRoom>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

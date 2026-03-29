@@ -6,6 +6,13 @@ public sealed class CreatePaymentDTO
     public string PaymentMethod { get; set; } = string.Empty;
 }
 
+public sealed class CreateGuestPaymentDTO
+{
+    public int BookingId { get; set; }
+    public string Email { get; set; } = string.Empty;
+    public string PaymentMethod { get; set; } = string.Empty;
+}
+
 public sealed class PaymentResponseDTO
 {
     public int Id { get; set; }

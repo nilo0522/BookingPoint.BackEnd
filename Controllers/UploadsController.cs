@@ -22,7 +22,7 @@ public class UploadsController : ControllerBase
         _logger = logger;
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,HotelManager,FrontDeskOfficer,Housekeeping,Maintenance,ITSupport")]
     [HttpPost("images")]
     [RequestSizeLimit(MaxFileSizeBytes)]
     public async Task<ActionResult<CommandResult<UploadResultDTO>>> UploadImage(
@@ -57,7 +57,7 @@ public class UploadsController : ControllerBase
         }
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,HotelManager,FrontDeskOfficer,Housekeeping,Maintenance,ITSupport")]
     [HttpPost("images/batch")]
     [RequestSizeLimit(25 * 1024 * 1024)] // 25 MB total
     public async Task<ActionResult<CommandResult<List<UploadResultDTO>>>> UploadImages(

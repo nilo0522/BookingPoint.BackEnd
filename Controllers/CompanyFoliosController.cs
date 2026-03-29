@@ -61,4 +61,18 @@ public class CompanyFoliosController : ControllerBase
 
         return ResultHelper.ToObjectResult(result, result.StatusCode);
     }
+
+    [HttpGet("{id:int}/pdf")]
+    public async Task<IActionResult> DownloadPdf(int id)
+    {
+        var result = await _mediator.Send(
+            new GetCompanyFolioPdfQuery(id));
+
+        if (result.Response is null)
+        {
+            return NotFound(new { errors = result.Errors });
+        }
+
+        return File(result.Response, "application/pdf", $"folio-{id}.pdf");
+    }
 }

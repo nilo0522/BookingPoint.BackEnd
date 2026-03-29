@@ -5,7 +5,10 @@ using HotelBooking.API.Domain.DataSeed;
 using HotelBooking.API.Domain.DatabaseContext;
 using HotelBooking.API.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
+using QuestPDF.Infrastructure;
 using Serilog;
+
+QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 

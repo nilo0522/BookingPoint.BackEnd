@@ -1,0 +1,97 @@
+using System.Net;
+using HotelBooking.API.Domain.DatabaseContext;
+using HotelBooking.API.Models.DTO.Bookings;
+using HotelBooking.API.Services;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+
+namespace HotelBooking.API.Application.Queries.Bookings;
+
+public record GetGuestBookingInvoiceQuery(int BookingId, string Email)
+    : IRequest<CommandResult<BookingInvoiceDTO>>;
+
+public class GetGuestBookingInvoiceQueryHandler
+    : IRequestHandler<GetGuestBookingInvoiceQuery, CommandResult<BookingInvoiceDTO>>,
+      IMediatorHandler
+{
+    private readonly AppDbContext _context;
+
+    public GetGuestBookingInvoiceQueryHandler(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<CommandResult<BookingInvoiceDTO>> Handle(
+        GetGuestBookingInvoiceQuery request,
+        CancellationToken cancellationToken)
+    {
+        var booking = await _context.Bookings
+            .AsNoTracking()
+            .Include(b => b.Room)
+                .ThenInclude(r => r.RoomType)
+            .Include(b => b.User)
+            .Include(b => b.Payment)
+            .FirstOrDefaultAsync(
+                b => b.Id == request.BookingId
+                     && (
+                         (b.GuestEmail != null && b.GuestEmail.ToLower() == request.Email.Trim().ToLower())
+                         || (b.User != null && b.User.Email != null && b.User.Email.ToLower() == request.Email.Trim().ToLower())
+                     ),
+                cancellationToken);
+
+        if (booking is null)
+        {
+            return new CommandResult<BookingInvoiceDTO>
+            {
+                StatusCode = HttpStatusCode.NotFound,
+                Errors = ["Booking not found or email does not match."]
+            };
+        }
+
+        var settings = await _context.WebsiteSettings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var nights = (int)(booking.CheckOut.Date - booking.CheckIn.Date).TotalDays;
+
+        var guestName = booking.User is not null
+            ? $"{booking.User.FirstName} {booking.User.LastName}".Trim()
+            : $"{booking.GuestFirstName} {booking.GuestLastName}".Trim();
+
+        var guestEmail = booking.User?.Email ?? booking.GuestEmail;
+        var guestPhone = booking.User?.MobileNumber ?? booking.GuestPhone;
+
+        return new CommandResult<BookingInvoiceDTO>
+        {
+            StatusCode = HttpStatusCode.OK,
+            Response = new BookingInvoiceDTO
+            {
+                BookingId = booking.Id,
+                GuestName = guestName,
+                GuestEmail = guestEmail,
+                GuestPhone = guestPhone,
+                GuestAddress = booking.GuestAddress,
+                RoomName = booking.Room.Name,
+                RoomTypeName = booking.Room.RoomType?.Name,
+                CheckIn = booking.CheckIn,
+                CheckOut = booking.CheckOut,
+                Nights = nights,
+                GuestCount = booking.GuestCount,
+                PricePerNight = booking.Room.PricePerNight,
+                TotalPrice = booking.TotalPrice,
+                SpecialRequests = booking.SpecialRequests,
+                BookingStatus = booking.Status.ToString(),
+                PaymentStatus = booking.Payment?.Status.ToString(),
+                PaymentMethod = booking.Payment?.PaymentMethod,
+                PaidAt = booking.Payment?.PaidAt,
+                TransactionId = booking.Payment?.TransactionId,
+                HotelName = settings?.HotelName,
+                HotelAddress = settings?.Address,
+                HotelPhone = settings?.ContactNumber,
+                HotelEmail = settings?.Email,
+                HotelLogoUrl = settings?.LogoUrl,
+                CreatedAt = booking.CreatedAt,
+            }
+        };
+    }
+}

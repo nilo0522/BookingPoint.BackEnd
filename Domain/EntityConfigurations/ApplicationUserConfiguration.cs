@@ -19,5 +19,9 @@ public sealed class ApplicationUserConfiguration
 
         builder.Property(u => u.MobileNumber)
             .HasMaxLength(20);
+
+        builder.Property(u => u.EmploymentStatus)
+            .HasConversion<string>()
+            .HasMaxLength(30);
     }
 }

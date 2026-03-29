@@ -1,5 +1,6 @@
 using System.Net;
 using HotelBooking.API.Domain.Entities;
+using HotelBooking.API.Domain.Enums;
 using HotelBooking.API.Models.DTO.Auth;
 using HotelBooking.API.Services;
 using HotelBooking.API.Services.AuthServices;
@@ -38,6 +39,24 @@ public class LoginUserCommandHandler
             {
                 StatusCode = HttpStatusCode.Unauthorized,
                 Errors = ["Invalid email or password."]
+            };
+        }
+
+        // Block staff with inactive employment statuses
+        static bool IsBlockedStatus(StaffEmploymentStatus? s) => s is
+            StaffEmploymentStatus.Resigned or
+            StaffEmploymentStatus.Terminated or
+            StaffEmploymentStatus.EndOfContract or
+            StaffEmploymentStatus.AWOL or
+            StaffEmploymentStatus.Retired or
+            StaffEmploymentStatus.Inactive;
+
+        if (user.EmploymentStatus.HasValue && IsBlockedStatus(user.EmploymentStatus))
+        {
+            return new CommandResult<LoginUserDTO>
+            {
+                StatusCode = HttpStatusCode.Unauthorized,
+                Errors = ["Your account has been deactivated. Please contact your administrator."]
             };
         }
 

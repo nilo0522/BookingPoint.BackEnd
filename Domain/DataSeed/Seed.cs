@@ -23,13 +23,8 @@ public static class Seed
     private static async Task SeedRolesAsync(
         RoleManager<ApplicationRole> roleManager)
     {
-        var roles = new[]
-        {
-            UserRole.Customer.ToString(),
-            UserRole.Admin.ToString(),
-            UserRole.FrontDesk.ToString(),
-            UserRole.Maintenance.ToString()
-        };
+        var roles = Enum.GetValues<UserRole>()
+            .Select(r => r.ToString());
 
         foreach (var role in roles)
         {

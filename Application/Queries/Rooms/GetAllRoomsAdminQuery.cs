@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HotelBooking.API.Application.Queries.Rooms;
 
-public record GetAllRoomsAdminQuery(PaginationParams Pagination, string? Status)
+public record GetAllRoomsAdminQuery(PaginationParams Pagination, string? Status, string? Search = null)
     : IRequest<CommandResult<PagedResult<AdminRoomDTO>>>;
 
 public class GetAllRoomsAdminQueryHandler
@@ -39,6 +39,14 @@ public class GetAllRoomsAdminQueryHandler
             Enum.TryParse<Domain.Enums.RoomStatus>(request.Status, true, out var statusFilter))
         {
             query = query.Where(r => r.Status == statusFilter);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var term = request.Search.Trim().ToLower();
+            query = query.Where(r =>
+                r.Name.ToLower().Contains(term) ||
+                r.RoomType.Name.ToLower().Contains(term));
         }
 
         // We need in-memory mapping for Images list, so materialise first
