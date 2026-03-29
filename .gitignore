@@ -69,6 +69,8 @@ npm-debug.log*
 
 # Test results
 TestResults/
+**/bin/
+**/obj/
 
 # Misc
 *.bak
