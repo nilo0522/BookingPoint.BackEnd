@@ -139,6 +139,17 @@ public sealed class AdminRoomDTO
     public List<RoomImageDTO> Images { get; set; } = [];
     public List<AmenityDTO> Amenities { get; set; } = [];
     public DateTimeOffset CreatedAt { get; set; }
+    public RoomBookingSnapshotDTO? CurrentBooking { get; set; }
+    public RoomBookingSnapshotDTO? NextBooking { get; set; }
+}
+
+public sealed class RoomBookingSnapshotDTO
+{
+    public int BookingId { get; set; }
+    public string GuestName { get; set; } = string.Empty;
+    public DateTimeOffset CheckInDate { get; set; }
+    public DateTimeOffset CheckOutDate { get; set; }
+    public string Status { get; set; } = string.Empty;
 }
 
 public sealed class RoomDetailDTO

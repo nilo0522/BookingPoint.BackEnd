@@ -17,7 +17,9 @@ public record GetAllRoomsQuery(
     decimal? MaxPrice,
     int? MinGuests,
     int? RoomTypeId,
-    string? Sort)
+    string? Sort,
+    DateTimeOffset? CheckIn,
+    DateTimeOffset? CheckOut)
     : IRequest<CommandResult<PagedResult<RoomDTO>>>;
 
 public class GetAllRoomsQueryHandler
@@ -57,6 +59,38 @@ public class GetAllRoomsQueryHandler
         // Room type filter
         if (request.RoomTypeId.HasValue)
             query = query.Where(r => r.RoomTypeId == request.RoomTypeId.Value);
+
+        // Availability filter — exclude rooms with overlapping bookings or maintenance blocks
+        if (request.CheckIn.HasValue && request.CheckOut.HasValue)
+        {
+            var checkIn  = request.CheckIn.Value;
+            var checkOut = request.CheckOut.Value;
+
+            var bookedRoomIds = _context.Bookings
+                .AsNoTracking()
+                .Where(b =>
+                    (b.Status == BookingStatus.Pending    ||
+                     b.Status == BookingStatus.Confirmed  ||
+                     b.Status == BookingStatus.CheckedIn) &&
+                    b.CheckIn  < checkOut &&
+                    b.CheckOut > checkIn)
+                .Select(b => b.RoomId);
+
+            var maintenanceBlockedIds = _context.MaintenanceRequests
+                .AsNoTracking()
+                .Where(m =>
+                    m.IsBlockingRoom &&
+                    m.Status != MaintenanceStatus.Cancelled &&
+                    m.Status != MaintenanceStatus.Completed &&
+                    m.BlockStart.HasValue && m.BlockEnd.HasValue &&
+                    m.BlockStart.Value < checkOut &&
+                    m.BlockEnd.Value   > checkIn)
+                .Select(m => m.RoomId);
+
+            query = query.Where(r =>
+                !bookedRoomIds.Contains(r.Id) &&
+                !maintenanceBlockedIds.Contains(r.Id));
+        }
 
         // Sorting
         query = request.Sort?.ToLowerInvariant() switch

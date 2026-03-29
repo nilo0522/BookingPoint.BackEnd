@@ -9,7 +9,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HotelBooking.API.Application.Queries.Bookings;
 
-public record GetAllBookingsQuery(PaginationParams Pagination, string? Status)
+public record GetAllBookingsQuery(
+    PaginationParams Pagination,
+    string? Status,
+    string? Search,
+    DateTimeOffset? CheckInFrom,
+    DateTimeOffset? CheckInTo,
+    int? RoomId)
     : IRequest<CommandResult<PagedResult<AdminBookingDTO>>>;
 
 public class GetAllBookingsQueryHandler
@@ -39,6 +45,27 @@ public class GetAllBookingsQueryHandler
         {
             query = query.Where(b => b.Status == statusFilter);
         }
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var search = request.Search.Trim().ToLower();
+            query = query.Where(b =>
+                (b.GuestFirstName != null && b.GuestFirstName.ToLower().Contains(search)) ||
+                (b.GuestLastName != null && b.GuestLastName.ToLower().Contains(search)) ||
+                (b.GuestEmail != null && b.GuestEmail.ToLower().Contains(search)) ||
+                (b.GuestName != null && b.GuestName.ToLower().Contains(search)) ||
+                (b.User != null && b.User.Email != null && b.User.Email.ToLower().Contains(search)) ||
+                b.Id.ToString().Contains(search));
+        }
+
+        if (request.CheckInFrom.HasValue)
+            query = query.Where(b => b.CheckIn >= request.CheckInFrom.Value);
+
+        if (request.CheckInTo.HasValue)
+            query = query.Where(b => b.CheckIn <= request.CheckInTo.Value);
+
+        if (request.RoomId.HasValue)
+            query = query.Where(b => b.RoomId == request.RoomId.Value);
 
         var pagedResult = await query
             .OrderByDescending(b => b.CreatedAt)
