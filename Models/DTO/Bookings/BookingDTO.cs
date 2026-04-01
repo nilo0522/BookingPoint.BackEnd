@@ -47,6 +47,7 @@ public sealed class BookingDTO
     public int Id { get; set; }
     public int RoomId { get; set; }
     public string RoomName { get; set; } = string.Empty;
+    public string RoomTypeName { get; set; } = string.Empty;
     public string? RoomImageUrl { get; set; }
     public DateTimeOffset CheckInDate { get; set; }
     public DateTimeOffset CheckOutDate { get; set; }
