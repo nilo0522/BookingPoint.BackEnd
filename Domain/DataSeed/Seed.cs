@@ -133,73 +133,112 @@ public static class Seed
         var roomTypes = await context.RoomTypes
             .ToDictionaryAsync(rt => rt.Name, rt => rt.Id);
 
-        var rooms = new List<Room>
+        var rooms = new List<Room>();
+
+        // ── De Luxe rooms (20 rooms: 201–210, 301–310) ──
+        var dlImages = new[]
         {
-            new()
+            "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1565791380713-1756b9a05343?q=80&w=1200&auto=format&fit=crop",
+        };
+        for (var floor = 2; floor <= 3; floor++)
+        {
+            for (var num = 1; num <= 10; num++)
             {
-                HotelId = hotel.Id,
-                RoomTypeId = roomTypes["De Luxe"],
-                Name = "De Luxe Room",
-                Description = "Spacious air-conditioned room with all the comforts of home, ideal for solo travelers and couples.",
-                PricePerNight = 2100,
-                MaxGuests = 2,
-                Status = RoomStatus.Available,
-                Images =
-                [
-                    new RoomImage { Url = "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?q=80&w=1200&auto=format&fit=crop", AltText = "De Luxe Room", SortOrder = 1 },
-                    new RoomImage { Url = "https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1200&auto=format&fit=crop", AltText = "De Luxe Room bathroom", SortOrder = 2 },
-                    new RoomImage { Url = "https://images.unsplash.com/photo-1565791380713-1756b9a05343?q=80&w=1200&auto=format&fit=crop", AltText = "De Luxe Room desk area", SortOrder = 3 },
-                ]
-            },
-            new()
+                var roomNum = floor * 100 + num;
+                rooms.Add(new Room
+                {
+                    HotelId = hotel.Id,
+                    RoomTypeId = roomTypes["De Luxe"],
+                    Name = $"Room {roomNum}",
+                    Floor = $"{floor}F",
+                    Description = "Spacious air-conditioned room with all the comforts of home, ideal for solo travelers and couples.",
+                    PricePerNight = 2100,
+                    MaxGuests = 2,
+                    Status = RoomStatus.Available,
+                    Images = dlImages.Select((url, i) => new RoomImage { Url = url, AltText = $"De Luxe Room {roomNum}", SortOrder = i + 1 }).ToList()
+                });
+            }
+        }
+
+        // ── Executive Deluxe rooms (12 rooms: 401–406, 501–506) ──
+        var edImages = new[]
+        {
+            "https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?q=80&w=1200&auto=format&fit=crop",
+        };
+        for (var floor = 4; floor <= 5; floor++)
+        {
+            for (var num = 1; num <= 6; num++)
             {
-                HotelId = hotel.Id,
-                RoomTypeId = roomTypes["Executive Deluxe"],
-                Name = "Executive Deluxe",
-                Description = "A step above the standard, with upgraded furnishings, a larger layout, and premium bedding.",
-                PricePerNight = 2500,
-                MaxGuests = 2,
-                Status = RoomStatus.Available,
-                Images =
-                [
-                    new RoomImage { Url = "https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1200&auto=format&fit=crop", AltText = "Executive Deluxe Room", SortOrder = 1 },
-                    new RoomImage { Url = "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1200&auto=format&fit=crop", AltText = "Executive Deluxe interior", SortOrder = 2 },
-                    new RoomImage { Url = "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?q=80&w=1200&auto=format&fit=crop", AltText = "Executive Deluxe bathroom", SortOrder = 3 },
-                ]
-            },
-            new()
+                var roomNum = floor * 100 + num;
+                rooms.Add(new Room
+                {
+                    HotelId = hotel.Id,
+                    RoomTypeId = roomTypes["Executive Deluxe"],
+                    Name = $"Room {roomNum}",
+                    Floor = $"{floor}F",
+                    Description = "A step above the standard, with upgraded furnishings, a larger layout, and premium bedding.",
+                    PricePerNight = 2500,
+                    MaxGuests = 2,
+                    Status = RoomStatus.Available,
+                    Images = edImages.Select((url, i) => new RoomImage { Url = url, AltText = $"Executive Deluxe Room {roomNum}", SortOrder = i + 1 }).ToList()
+                });
+            }
+        }
+
+        // ── Junior Suite rooms (10 rooms: 601–605, 701–705) ──
+        var jsImages = new[]
+        {
+            "https://images.unsplash.com/photo-1611892440504-42a792e24d32?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1591088398332-8a7791972843?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?q=80&w=1200&auto=format&fit=crop",
+        };
+        for (var floor = 6; floor <= 7; floor++)
+        {
+            for (var num = 1; num <= 5; num++)
             {
-                HotelId = hotel.Id,
-                RoomTypeId = roomTypes["Junior Suite"],
-                Name = "Junior Suite",
-                Description = "Generously proportioned suite with separate living area and premium amenities.",
-                PricePerNight = 2950,
-                MaxGuests = 3,
-                Status = RoomStatus.Available,
-                Images =
-                [
-                    new RoomImage { Url = "https://images.unsplash.com/photo-1611892440504-42a792e24d32?q=80&w=1200&auto=format&fit=crop", AltText = "Junior Suite", SortOrder = 1 },
-                    new RoomImage { Url = "https://images.unsplash.com/photo-1591088398332-8a7791972843?q=80&w=1200&auto=format&fit=crop", AltText = "Junior Suite living area", SortOrder = 2 },
-                    new RoomImage { Url = "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?q=80&w=1200&auto=format&fit=crop", AltText = "Junior Suite bathroom", SortOrder = 3 },
-                ]
-            },
-            new()
+                var roomNum = floor * 100 + num;
+                rooms.Add(new Room
+                {
+                    HotelId = hotel.Id,
+                    RoomTypeId = roomTypes["Junior Suite"],
+                    Name = $"Room {roomNum}",
+                    Floor = $"{floor}F",
+                    Description = "Generously proportioned suite with separate living area and premium amenities.",
+                    PricePerNight = 2950,
+                    MaxGuests = 3,
+                    Status = RoomStatus.Available,
+                    Images = jsImages.Select((url, i) => new RoomImage { Url = url, AltText = $"Junior Suite Room {roomNum}", SortOrder = i + 1 }).ToList()
+                });
+            }
+        }
+
+        // ── Supreme Suite rooms (5 rooms: 801–805) ──
+        var ssImages = new[]
+        {
+            "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1587985064135-0366536eab42?q=80&w=1200&auto=format&fit=crop",
+            "https://images.unsplash.com/photo-1600566752355-35792bedcfea?q=80&w=1200&auto=format&fit=crop",
+        };
+        for (var num = 1; num <= 5; num++)
+        {
+            var roomNum = 800 + num;
+            rooms.Add(new Room
             {
                 HotelId = hotel.Id,
                 RoomTypeId = roomTypes["Supreme Suite"],
-                Name = "Supreme Suite",
+                Name = $"Room {roomNum}",
+                Floor = "8F",
                 Description = "Our finest accommodation — king-size bed, private balcony with city view, and luxury bath amenities.",
                 PricePerNight = 3800,
                 MaxGuests = 4,
                 Status = RoomStatus.Available,
-                Images =
-                [
-                    new RoomImage { Url = "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?q=80&w=1200&auto=format&fit=crop", AltText = "Supreme Suite", SortOrder = 1 },
-                    new RoomImage { Url = "https://images.unsplash.com/photo-1587985064135-0366536eab42?q=80&w=1200&auto=format&fit=crop", AltText = "Supreme Suite balcony", SortOrder = 2 },
-                    new RoomImage { Url = "https://images.unsplash.com/photo-1600566752355-35792bedcfea?q=80&w=1200&auto=format&fit=crop", AltText = "Supreme Suite bathroom", SortOrder = 3 },
-                ]
-            },
-        };
+                Images = ssImages.Select((url, i) => new RoomImage { Url = url, AltText = $"Supreme Suite Room {roomNum}", SortOrder = i + 1 }).ToList()
+            });
+        }
 
         await context.Rooms.AddRangeAsync(rooms);
     }

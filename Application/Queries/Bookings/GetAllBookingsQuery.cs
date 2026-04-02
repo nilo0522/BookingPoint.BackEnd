@@ -36,9 +36,8 @@ public class GetAllBookingsQueryHandler
         var query = _context.Bookings
             .AsNoTracking()
             .Include(b => b.Room)
-                .ThenInclude(r => r.RoomType)
-            .Include(b => b.Room)
-                .ThenInclude(r => r.Images.OrderBy(i => i.SortOrder))
+                .ThenInclude(r => r!.Images.OrderBy(i => i.SortOrder))
+            .Include(b => b.RoomType)
             .Include(b => b.User)
             .AsQueryable();
 
@@ -75,12 +74,15 @@ public class GetAllBookingsQueryHandler
             {
                 Id = b.Id,
                 RoomId = b.RoomId,
-                RoomName = b.Room.Name,
-                RoomTypeName = b.Room.RoomType.Name,
-                RoomImageUrl = b.Room.Images
-                    .OrderBy(i => i.SortOrder)
-                    .Select(i => i.Url)
-                    .FirstOrDefault(),
+                RoomTypeId = b.RoomTypeId,
+                RoomName = b.Room != null ? b.Room.Name : null,
+                RoomTypeName = b.RoomType.Name,
+                RoomImageUrl = b.Room != null
+                    ? b.Room.Images
+                        .OrderBy(i => i.SortOrder)
+                        .Select(i => i.Url)
+                        .FirstOrDefault()
+                    : null,
                 UserId = b.UserId,
                 UserEmail = b.User != null ? b.User.Email : null,
                 GuestName = b.GuestName,

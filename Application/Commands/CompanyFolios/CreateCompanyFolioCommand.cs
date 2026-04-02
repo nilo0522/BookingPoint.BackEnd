@@ -50,46 +50,36 @@ public class CreateCompanyFolioCommandHandler
                 cancellationToken);
         var folioNumber = $"CF-{today}-{(countToday + 1):D4}";
 
-        // Compute totals from items
-        var subtotal = dto.Items.Sum(i => i.Amount);
-        var serviceCharge = Math.Round(subtotal * 0.10m, 2);
-        var vatAmount = Math.Round((subtotal + serviceCharge) * 0.12m, 2);
-        var total = subtotal + serviceCharge + vatAmount;
-        var amountPayable = total - dto.LessDeposit + dto.IncidentalFee;
+        // Only assign CreatedByUserId if the user actually exists in the DB
+        var resolvedUserId = _currentUser.UserId;
+        if (resolvedUserId != null)
+        {
+            var userExists = await _context.Users
+                .AnyAsync(u => u.Id == resolvedUserId, cancellationToken);
+            if (!userExists) resolvedUserId = null;
+        }
 
+        // Create the folio shell — totals start at zero,
+        // they are recalculated when transactions are added.
         var folio = new CompanyFolio
         {
             FolioNumber = folioNumber,
             GuestName = dto.GuestName.Trim(),
-            NumberOfGuests = dto.NumberOfGuests,
+            NumberOfGuests = 0,
             CompanyName = dto.CompanyName.Trim(),
             ContactNumber = dto.ContactNumber?.Trim(),
             Address = dto.Address?.Trim(),
-            BillingArrangement = dto.BillingArrangement?.Trim(),
-            Remarks = dto.Remarks?.Trim(),
-            Subtotal = subtotal,
-            ServiceCharge = serviceCharge,
-            VatAmount = vatAmount,
-            Total = total,
-            LessDeposit = dto.LessDeposit,
-            IncidentalFee = dto.IncidentalFee,
-            AmountPayable = amountPayable,
-            CreatedByUserId = _currentUser.UserId,
+            BillingArrangement = null,
+            Remarks = null,
+            Subtotal = 0,
+            ServiceCharge = 0,
+            VatAmount = 0,
+            Total = 0,
+            LessDeposit = 0,
+            IncidentalFee = 0,
+            AmountPayable = 0,
+            CreatedByUserId = resolvedUserId,
         };
-
-        // Map items
-        var sortOrder = 0;
-        foreach (var item in dto.Items)
-        {
-            folio.Items.Add(new CompanyFolioItem
-            {
-                ChargeDate = item.ChargeDate,
-                ChargeDescription = item.ChargeDescription.Trim(),
-                ReferenceNumber = item.ReferenceNumber?.Trim(),
-                Amount = item.Amount,
-                SortOrder = item.SortOrder > 0 ? item.SortOrder : sortOrder++,
-            });
-        }
 
         _context.CompanyFolios.Add(folio);
         await _context.SaveChangesAsync(cancellationToken);
@@ -151,18 +141,7 @@ public class CreateCompanyFolioCommandHandler
             CreatedByName = creatorName,
             CreatedAt = f.CreatedAt,
             UpdatedAt = f.UpdatedAt,
-            Items = f.Items
-                .OrderBy(i => i.SortOrder)
-                .Select(i => new CompanyFolioItemDTO
-                {
-                    Id = i.Id,
-                    ChargeDate = i.ChargeDate,
-                    ChargeDescription = i.ChargeDescription,
-                    ReferenceNumber = i.ReferenceNumber,
-                    Amount = i.Amount,
-                    SortOrder = i.SortOrder,
-                })
-                .ToList()
+            Items = new List<CompanyFolioItemDTO>()
         };
     }
 }

@@ -53,9 +53,9 @@ public sealed class CompanyFolioConfiguration
         builder.HasIndex(f => f.CompanyName);
 
         // Relationships
-        builder.HasMany(f => f.Items)
-            .WithOne(i => i.CompanyFolio)
-            .HasForeignKey(i => i.CompanyFolioId)
+        builder.HasMany(f => f.Transactions)
+            .WithOne(t => t.CompanyFolio)
+            .HasForeignKey(t => t.CompanyFolioId)
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasOne(f => f.CreatedByUser)

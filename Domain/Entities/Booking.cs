@@ -4,7 +4,8 @@ namespace HotelBooking.API.Domain.Entities;
 
 public sealed class Booking : BaseEntity
 {
-    public int RoomId { get; set; }
+    public int? RoomId { get; set; }
+    public int RoomTypeId { get; set; }
     public string? UserId { get; set; }
     public DateTimeOffset CheckIn { get; set; }
     public DateTimeOffset CheckOut { get; set; }
@@ -29,7 +30,8 @@ public sealed class Booking : BaseEntity
     public string? GuestName { get; set; }
 
     // Navigation
-    public Room Room { get; set; } = null!;
+    public Room? Room { get; set; }
+    public RoomType RoomType { get; set; } = null!;
     public ApplicationUser? User { get; set; }
     public Payment? Payment { get; set; }
     public Review? Review { get; set; }

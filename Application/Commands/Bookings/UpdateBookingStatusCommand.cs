@@ -39,7 +39,8 @@ public class UpdateBookingStatusCommandHandler
 
         var booking = await _context.Bookings
             .Include(b => b.Room)
-                .ThenInclude(r => r.Images.OrderBy(i => i.SortOrder))
+                .ThenInclude(r => r!.Images.OrderBy(i => i.SortOrder))
+            .Include(b => b.RoomType)
             .Include(b => b.User)
             .FirstOrDefaultAsync(b => b.Id == request.Id, cancellationToken);
 
@@ -63,20 +64,93 @@ public class UpdateBookingStatusCommandHandler
             };
         }
 
+        // ── Check-In: Assign room and mark it Occupied ──
+        if (newStatus == BookingStatus.CheckedIn)
+        {
+            if (!request.Status.RoomId.HasValue)
+            {
+                return new CommandResult<AdminBookingDTO>
+                {
+                    StatusCode = HttpStatusCode.BadRequest,
+                    Errors = ["Room assignment is required for check-in. Please select a room."]
+                };
+            }
+
+            var room = await _context.Rooms
+                .Include(r => r.Images.OrderBy(i => i.SortOrder))
+                .FirstOrDefaultAsync(r => r.Id == request.Status.RoomId.Value, cancellationToken);
+
+            if (room is null)
+            {
+                return new CommandResult<AdminBookingDTO>
+                {
+                    StatusCode = HttpStatusCode.NotFound,
+                    Errors = ["Selected room not found."]
+                };
+            }
+
+            if (room.Status != RoomStatus.Available)
+            {
+                return new CommandResult<AdminBookingDTO>
+                {
+                    StatusCode = HttpStatusCode.Conflict,
+                    Errors = [$"Room \"{room.Name}\" is currently {room.Status} and cannot be assigned."]
+                };
+            }
+
+            if (room.RoomTypeId != booking.RoomTypeId)
+            {
+                return new CommandResult<AdminBookingDTO>
+                {
+                    StatusCode = HttpStatusCode.BadRequest,
+                    Errors = ["Selected room does not match the booked room type."]
+                };
+            }
+
+            booking.RoomId = room.Id;
+            room.Status = RoomStatus.Occupied;
+        }
+
+        // ── Check-Out: Release the room ──
+        if (newStatus == BookingStatus.CheckedOut && booking.RoomId.HasValue)
+        {
+            var room = booking.Room
+                ?? await _context.Rooms.FindAsync([booking.RoomId.Value], cancellationToken);
+
+            if (room is not null)
+            {
+                var afterStatus = RoomStatus.Available;
+                if (!string.IsNullOrWhiteSpace(request.Status.RoomStatusAfterCheckout)
+                    && Enum.TryParse<RoomStatus>(request.Status.RoomStatusAfterCheckout, true, out var parsed))
+                {
+                    afterStatus = parsed;
+                }
+                room.Status = afterStatus;
+            }
+        }
+
         booking.Status = newStatus;
         await _context.SaveChangesAsync(cancellationToken);
 
+        // Reload room with images for response
+        if (booking.RoomId.HasValue && booking.Room is null)
+        {
+            await _context.Entry(booking).Reference(b => b.Room).LoadAsync(cancellationToken);
+            if (booking.Room is not null)
+                await _context.Entry(booking.Room).Collection(r => r.Images).LoadAsync(cancellationToken);
+        }
+
         _logger.LogInformation(
-            "Booking #{BookingId} status updated from {OldStatus} to {NewStatus}",
-            booking.Id,
-            request.Status.Status,
-            newStatus);
+            "Booking #{BookingId} status updated to {NewStatus}" +
+            (newStatus == BookingStatus.CheckedIn ? " with Room #{RoomId}" : ""),
+            booking.Id, newStatus, booking.RoomId);
 
         await _audit.LogAsync(
             AuditActionType.BookingStatusUpdated,
             nameof(Booking),
             booking.Id,
-            $"OldStatus={request.Status.Status}, NewStatus={newStatus}");
+            $"NewStatus={newStatus}" +
+            (newStatus == BookingStatus.CheckedIn ? $", RoomId={booking.RoomId}" : ""));
 
         return new CommandResult<AdminBookingDTO>
         {
@@ -86,8 +160,10 @@ public class UpdateBookingStatusCommandHandler
             {
                 Id = booking.Id,
                 RoomId = booking.RoomId,
-                RoomName = booking.Room.Name,
-                RoomImageUrl = booking.Room.Images
+                RoomTypeId = booking.RoomTypeId,
+                RoomName = booking.Room?.Name,
+                RoomTypeName = booking.RoomType?.Name ?? string.Empty,
+                RoomImageUrl = booking.Room?.Images
                     .OrderBy(i => i.SortOrder)
                     .Select(i => i.Url)
                     .FirstOrDefault(),

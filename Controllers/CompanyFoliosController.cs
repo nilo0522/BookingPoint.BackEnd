@@ -75,4 +75,36 @@ public class CompanyFoliosController : ControllerBase
 
         return File(result.Response, "application/pdf", $"folio-{id}.pdf");
     }
+
+    // ──── Transactions ────
+
+    [HttpGet("{id:int}/transactions")]
+    public async Task<ActionResult<CommandResult<List<CompanyFolioTransactionDTO>>>> GetTransactions(int id)
+    {
+        var result = await _mediator.Send(new GetFolioTransactionsQuery(id));
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    [HttpPost("{id:int}/transactions")]
+    public async Task<ActionResult<CommandResult<CompanyFolioTransactionDTO>>> CreateTransaction(
+        int id, [FromBody] CreateCompanyFolioTransactionDTO model)
+    {
+        var result = await _mediator.Send(new CreateTransactionCommand(id, model));
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    [HttpPut("{id:int}/transactions/{txId:int}")]
+    public async Task<ActionResult<CommandResult<CompanyFolioTransactionDTO>>> UpdateTransaction(
+        int id, int txId, [FromBody] UpdateCompanyFolioTransactionDTO model)
+    {
+        var result = await _mediator.Send(new UpdateTransactionCommand(id, txId, model));
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
+
+    [HttpDelete("{id:int}/transactions/{txId:int}")]
+    public async Task<ActionResult<CommandResult<bool>>> DeleteTransaction(int id, int txId)
+    {
+        var result = await _mediator.Send(new DeleteTransactionCommand(id, txId));
+        return ResultHelper.ToObjectResult(result, result.StatusCode);
+    }
 }

@@ -2,7 +2,7 @@ namespace HotelBooking.API.Models.DTO.Bookings;
 
 public sealed class CreateBookingDTO
 {
-    public int RoomId { get; set; }
+    public int RoomTypeId { get; set; }
     public DateTimeOffset CheckInDate { get; set; }
     public DateTimeOffset CheckOutDate { get; set; }
     public int GuestCount { get; set; }
@@ -28,6 +28,7 @@ public sealed class CreateBookingDTO
 public sealed class CreateOfflineBookingDTO
 {
     public int RoomId { get; set; }
+    public int? RoomTypeId { get; set; }
     public DateTimeOffset CheckInDate { get; set; }
     public DateTimeOffset CheckOutDate { get; set; }
     public int GuestCount { get; set; }
@@ -40,13 +41,18 @@ public sealed class CreateOfflineBookingDTO
 public sealed class UpdateBookingStatusDTO
 {
     public string Status { get; set; } = string.Empty;
+    /// <summary>Required when checking in — the specific room to assign.</summary>
+    public int? RoomId { get; set; }
+    /// <summary>Optional on check-out — set room to Maintenance instead of Available.</summary>
+    public string? RoomStatusAfterCheckout { get; set; }
 }
 
 public sealed class BookingDTO
 {
     public int Id { get; set; }
-    public int RoomId { get; set; }
-    public string RoomName { get; set; } = string.Empty;
+    public int? RoomId { get; set; }
+    public int RoomTypeId { get; set; }
+    public string? RoomName { get; set; }
     public string RoomTypeName { get; set; } = string.Empty;
     public string? RoomImageUrl { get; set; }
     public DateTimeOffset CheckInDate { get; set; }
@@ -64,8 +70,9 @@ public sealed class BookingDTO
 public sealed class AdminBookingDTO
 {
     public int Id { get; set; }
-    public int RoomId { get; set; }
-    public string RoomName { get; set; } = string.Empty;
+    public int? RoomId { get; set; }
+    public int RoomTypeId { get; set; }
+    public string? RoomName { get; set; }
     public string RoomTypeName { get; set; } = string.Empty;
     public string? RoomImageUrl { get; set; }
     public string? UserId { get; set; }
@@ -98,8 +105,9 @@ public sealed class BookingPaymentSummaryDTO
 public sealed class BookingDetailDTO
 {
     public int Id { get; set; }
-    public int RoomId { get; set; }
-    public string RoomName { get; set; } = string.Empty;
+    public int? RoomId { get; set; }
+    public int RoomTypeId { get; set; }
+    public string? RoomName { get; set; }
     public string RoomTypeName { get; set; } = string.Empty;
     public decimal PricePerNight { get; set; }
     public int MaxGuests { get; set; }
@@ -125,8 +133,9 @@ public sealed class BookingDetailDTO
 public sealed class StaffBookingDetailDTO
 {
     public int Id { get; set; }
-    public int RoomId { get; set; }
-    public string RoomName { get; set; } = string.Empty;
+    public int? RoomId { get; set; }
+    public int RoomTypeId { get; set; }
+    public string? RoomName { get; set; }
     public string RoomTypeName { get; set; } = string.Empty;
     public decimal PricePerNight { get; set; }
     public int MaxGuests { get; set; }

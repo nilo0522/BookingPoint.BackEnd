@@ -311,7 +311,10 @@ namespace HotelBooking.API.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int>("RoomId")
+                    b.Property<int?>("RoomId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoomTypeId")
                         .HasColumnType("int");
 
                     b.Property<string>("SpecialRequests")
@@ -337,6 +340,8 @@ namespace HotelBooking.API.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("RoomId");
+
+                    b.HasIndex("RoomTypeId");
 
                     b.HasIndex("UserId");
 
@@ -475,6 +480,9 @@ namespace HotelBooking.API.Migrations
                     b.Property<int>("CompanyFolioId")
                         .HasColumnType("int");
 
+                    b.Property<int>("CompanyFolioTransactionId")
+                        .HasColumnType("int");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -507,7 +515,103 @@ namespace HotelBooking.API.Migrations
 
                     b.HasIndex("CompanyFolioId");
 
+                    b.HasIndex("CompanyFolioTransactionId");
+
                     b.ToTable("CompanyFolioItems");
+                });
+
+            modelBuilder.Entity("HotelBooking.API.Domain.Entities.CompanyFolioTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("AmountPayable")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("BillingArrangement")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("CheckInDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("CheckOutDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("CompanyFolioId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("IncidentalFee")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("LessDeposit")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int?>("NumberOfGuests")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("RoomName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("ServiceCharge")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("TransactionNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("VatAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyFolioId");
+
+                    b.HasIndex("CompanyFolioId", "TransactionNumber")
+                        .IsUnique();
+
+                    b.ToTable("CompanyFolioTransactions");
                 });
 
             modelBuilder.Entity("HotelBooking.API.Domain.Entities.FeaturedRoom", b =>
@@ -1545,6 +1649,11 @@ namespace HotelBooking.API.Migrations
                     b.HasOne("HotelBooking.API.Domain.Entities.Room", "Room")
                         .WithMany("Bookings")
                         .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HotelBooking.API.Domain.Entities.RoomType", "RoomType")
+                        .WithMany()
+                        .HasForeignKey("RoomTypeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -1554,6 +1663,8 @@ namespace HotelBooking.API.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Room");
+
+                    b.Navigation("RoomType");
 
                     b.Navigation("User");
                 });
@@ -1572,6 +1683,25 @@ namespace HotelBooking.API.Migrations
                 {
                     b.HasOne("HotelBooking.API.Domain.Entities.CompanyFolio", "CompanyFolio")
                         .WithMany("Items")
+                        .HasForeignKey("CompanyFolioId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("HotelBooking.API.Domain.Entities.CompanyFolioTransaction", "Transaction")
+                        .WithMany("Items")
+                        .HasForeignKey("CompanyFolioTransactionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyFolio");
+
+                    b.Navigation("Transaction");
+                });
+
+            modelBuilder.Entity("HotelBooking.API.Domain.Entities.CompanyFolioTransaction", b =>
+                {
+                    b.HasOne("HotelBooking.API.Domain.Entities.CompanyFolio", "CompanyFolio")
+                        .WithMany("Transactions")
                         .HasForeignKey("CompanyFolioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1779,6 +1909,13 @@ namespace HotelBooking.API.Migrations
                 });
 
             modelBuilder.Entity("HotelBooking.API.Domain.Entities.CompanyFolio", b =>
+                {
+                    b.Navigation("Items");
+
+                    b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("HotelBooking.API.Domain.Entities.CompanyFolioTransaction", b =>
                 {
                     b.Navigation("Items");
                 });

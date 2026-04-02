@@ -41,21 +41,23 @@ public class GetMyBookingsQueryHandler
         var bookings = await _context.Bookings
             .AsNoTracking()
             .Include(b => b.Room)
-                .ThenInclude(r => r.RoomType)
-            .Include(b => b.Room)
-                .ThenInclude(r => r.Images.OrderBy(i => i.SortOrder))
+                .ThenInclude(r => r!.Images.OrderBy(i => i.SortOrder))
+            .Include(b => b.RoomType)
             .Where(b => b.UserId == _currentUser.UserId)
             .OrderByDescending(b => b.CreatedAt)
             .Select(b => new BookingDTO
             {
                 Id = b.Id,
                 RoomId = b.RoomId,
-                RoomName = b.Room.Name,
-                RoomTypeName = b.Room.RoomType.Name,
-                RoomImageUrl = b.Room.Images
-                    .OrderBy(i => i.SortOrder)
-                    .Select(i => i.Url)
-                    .FirstOrDefault(),
+                RoomTypeId = b.RoomTypeId,
+                RoomName = b.Room != null ? b.Room.Name : null,
+                RoomTypeName = b.RoomType.Name,
+                RoomImageUrl = b.Room != null
+                    ? b.Room.Images
+                        .OrderBy(i => i.SortOrder)
+                        .Select(i => i.Url)
+                        .FirstOrDefault()
+                    : null,
                 CheckInDate = b.CheckIn,
                 CheckOutDate = b.CheckOut,
                 GuestCount = b.GuestCount,

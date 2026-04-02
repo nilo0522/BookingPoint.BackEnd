@@ -9,8 +9,8 @@ public sealed class CreateBookingValidator
 {
     public CreateBookingValidator(ICurrentUserService currentUser)
     {
-        RuleFor(x => x.Booking.RoomId)
-            .GreaterThan(0).WithMessage("Room is required.");
+        RuleFor(x => x.Booking.RoomTypeId)
+            .GreaterThan(0).WithMessage("Room type is required.");
 
         RuleFor(x => x.Booking.CheckInDate)
             .NotEmpty().WithMessage("Check-in date is required.")

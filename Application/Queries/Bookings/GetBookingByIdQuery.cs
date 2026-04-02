@@ -44,9 +44,8 @@ public class GetBookingByIdQueryHandler
         var query = _context.Bookings
             .AsNoTracking()
             .Include(b => b.Room)
-                .ThenInclude(r => r.RoomType)
-            .Include(b => b.Room)
-                .ThenInclude(r => r.Images.OrderBy(i => i.SortOrder))
+                .ThenInclude(r => r!.Images.OrderBy(i => i.SortOrder))
+            .Include(b => b.RoomType)
             .Include(b => b.Payment)
             .Where(b => b.Id == request.Id);
 
@@ -74,14 +73,15 @@ public class GetBookingByIdQueryHandler
             {
                 Id = booking.Id,
                 RoomId = booking.RoomId,
-                RoomName = booking.Room.Name,
-                RoomTypeName = booking.Room.RoomType.Name,
-                PricePerNight = booking.Room.PricePerNight,
-                MaxGuests = booking.Room.MaxGuests,
-                RoomImages = booking.Room.Images
+                RoomTypeId = booking.RoomTypeId,
+                RoomName = booking.Room?.Name,
+                RoomTypeName = booking.RoomType?.Name ?? string.Empty,
+                PricePerNight = booking.Room?.PricePerNight ?? (booking.TotalPrice / Math.Max(nights, 1)),
+                MaxGuests = booking.Room?.MaxGuests ?? booking.GuestCount,
+                RoomImages = booking.Room?.Images
                     .OrderBy(i => i.SortOrder)
                     .Select(i => i.Url)
-                    .ToList(),
+                    .ToList() ?? [],
                 GuestSalutation = booking.GuestSalutation,
                 GuestFirstName = booking.GuestFirstName,
                 GuestLastName = booking.GuestLastName,

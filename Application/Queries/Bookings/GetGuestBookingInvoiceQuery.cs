@@ -28,7 +28,7 @@ public class GetGuestBookingInvoiceQueryHandler
         var booking = await _context.Bookings
             .AsNoTracking()
             .Include(b => b.Room)
-                .ThenInclude(r => r.RoomType)
+            .Include(b => b.RoomType)
             .Include(b => b.User)
             .Include(b => b.Payment)
             .FirstOrDefaultAsync(
@@ -71,13 +71,13 @@ public class GetGuestBookingInvoiceQueryHandler
                 GuestEmail = guestEmail,
                 GuestPhone = guestPhone,
                 GuestAddress = booking.GuestAddress,
-                RoomName = booking.Room.Name,
-                RoomTypeName = booking.Room.RoomType?.Name,
+                RoomName = booking.Room?.Name,
+                RoomTypeName = booking.RoomType?.Name ?? string.Empty,
                 CheckIn = booking.CheckIn,
                 CheckOut = booking.CheckOut,
                 Nights = nights,
                 GuestCount = booking.GuestCount,
-                PricePerNight = booking.Room.PricePerNight,
+                PricePerNight = booking.Room?.PricePerNight ?? (booking.TotalPrice / Math.Max(nights, 1)),
                 TotalPrice = booking.TotalPrice,
                 SpecialRequests = booking.SpecialRequests,
                 BookingStatus = booking.Status.ToString(),

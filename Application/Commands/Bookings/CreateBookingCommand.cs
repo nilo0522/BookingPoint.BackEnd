@@ -62,66 +62,101 @@ public class CreateBookingCommandHandler
             };
         }
 
-        // Verify room exists and is available
-        var room = await _context.Rooms
+        // Verify room type exists
+        var roomType = await _context.RoomTypes
             .AsNoTracking()
-            .Include(r => r.Images.OrderBy(i => i.SortOrder))
-            .FirstOrDefaultAsync(
-                r => r.Id == dto.RoomId && r.Status == RoomStatus.Available,
-                cancellationToken);
+            .FirstOrDefaultAsync(rt => rt.Id == dto.RoomTypeId, cancellationToken);
 
-        if (room is null)
+        if (roomType is null)
         {
             return new CommandResult<BookingDTO>
             {
                 StatusCode = HttpStatusCode.NotFound,
-                Errors = ["Room not found or not available."]
+                Errors = ["Room type not found."]
             };
         }
 
-        if (dto.GuestCount > room.MaxGuests)
+        // Get a representative room of this type to validate capacity and calculate price
+        var representativeRoom = await _context.Rooms
+            .AsNoTracking()
+            .Include(r => r.Images.OrderBy(i => i.SortOrder))
+            .Where(r => r.RoomTypeId == dto.RoomTypeId && r.Status == RoomStatus.Available)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (representativeRoom is null)
+        {
+            return new CommandResult<BookingDTO>
+            {
+                StatusCode = HttpStatusCode.NotFound,
+                Errors = ["No available rooms for this room type."]
+            };
+        }
+
+        if (dto.GuestCount > representativeRoom.MaxGuests)
         {
             return new CommandResult<BookingDTO>
             {
                 StatusCode = HttpStatusCode.BadRequest,
-                Errors = [$"Guest count exceeds room capacity of {room.MaxGuests}."]
+                Errors = [$"Guest count exceeds room capacity of {representativeRoom.MaxGuests}."]
             };
         }
 
-        // Check for overlapping bookings
-        var hasOverlap = await _context.Bookings
-            .AnyAsync(b =>
-                b.RoomId == dto.RoomId &&
+        // Count how many rooms of this type are available for the selected dates
+        var allRoomIdsOfType = await _context.Rooms
+            .AsNoTracking()
+            .Where(r => r.RoomTypeId == dto.RoomTypeId && r.Status == RoomStatus.Available)
+            .Select(r => r.Id)
+            .ToListAsync(cancellationToken);
+
+        var bookedRoomIds = await _context.Bookings
+            .AsNoTracking()
+            .Where(b =>
+                b.RoomId != null &&
+                allRoomIdsOfType.Contains(b.RoomId.Value) &&
                 b.Status != BookingStatus.Cancelled &&
+                b.Status != BookingStatus.CheckedOut &&
+                b.CheckIn < dto.CheckOutDate &&
+                b.CheckOut > dto.CheckInDate)
+            .Select(b => b.RoomId!.Value)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        // Also count bookings without a room assigned (same type, overlapping dates)
+        var unassignedOverlapping = await _context.Bookings
+            .AsNoTracking()
+            .CountAsync(b =>
+                b.RoomId == null &&
+                b.RoomTypeId == dto.RoomTypeId &&
+                b.Status != BookingStatus.Cancelled &&
+                b.Status != BookingStatus.CheckedOut &&
                 b.CheckIn < dto.CheckOutDate &&
                 b.CheckOut > dto.CheckInDate,
                 cancellationToken);
 
-        if (hasOverlap)
-        {
-            return new CommandResult<BookingDTO>
-            {
-                StatusCode = HttpStatusCode.Conflict,
-                Errors = ["Room is already booked for the selected dates."]
-            };
-        }
-
-        var hasMaintenanceBlock = await _context.MaintenanceRequests
-            .AnyAsync(m =>
-                m.RoomId == dto.RoomId &&
+        var maintenanceBlockedIds = await _context.MaintenanceRequests
+            .AsNoTracking()
+            .Where(m =>
+                allRoomIdsOfType.Contains(m.RoomId) &&
                 m.IsBlockingRoom &&
                 m.Status != MaintenanceStatus.Cancelled &&
                 m.Status != MaintenanceStatus.Completed &&
                 m.BlockStart < dto.CheckOutDate &&
-                m.BlockEnd > dto.CheckInDate,
-                cancellationToken);
+                m.BlockEnd > dto.CheckInDate)
+            .Select(m => m.RoomId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
 
-        if (hasMaintenanceBlock)
+        var availableCount = allRoomIdsOfType.Count
+            - bookedRoomIds.Count
+            - maintenanceBlockedIds.Except(bookedRoomIds).Count()
+            - unassignedOverlapping;
+
+        if (availableCount <= 0)
         {
             return new CommandResult<BookingDTO>
             {
                 StatusCode = HttpStatusCode.Conflict,
-                Errors = ["Room is blocked for maintenance during the selected dates."]
+                Errors = ["No rooms available for this room type during the selected dates."]
             };
         }
 
@@ -176,7 +211,7 @@ public class CreateBookingCommandHandler
         }
 
         var nights = (dto.CheckOutDate.Date - dto.CheckInDate.Date).Days;
-        var totalPrice = nights * room.PricePerNight;
+        var totalPrice = nights * representativeRoom.PricePerNight;
 
         // Parse estimated arrival time
         TimeSpan? estimatedArrival = null;
@@ -192,7 +227,8 @@ public class CreateBookingCommandHandler
 
         var booking = new Booking
         {
-            RoomId = dto.RoomId,
+            RoomId = null,              // Room assigned at check-in by admin/front desk
+            RoomTypeId = dto.RoomTypeId,
             UserId = userId,
             CheckIn = dto.CheckInDate,
             CheckOut = dto.CheckOutDate,
@@ -219,10 +255,10 @@ public class CreateBookingCommandHandler
         await _context.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation(
-            "Booking #{BookingId} created {Flow} for Room #{RoomId}",
+            "Booking #{BookingId} created {Flow} for RoomType #{RoomTypeId}",
             booking.Id,
             isAuthenticated ? $"by user {userId}" : $"by guest {dto.GuestEmail}",
-            booking.RoomId);
+            booking.RoomTypeId);
 
         var notificationEmail = booking.GuestEmail ?? _currentUser.Email ?? string.Empty;
 
@@ -231,7 +267,7 @@ public class CreateBookingCommandHandler
             BookingId = booking.Id,
             GuestName = guestDisplayName,
             GuestEmail = notificationEmail,
-            RoomName = room.Name,
+            RoomName = roomType.Name,
             CheckIn = booking.CheckIn,
             CheckOut = booking.CheckOut,
             TotalPrice = booking.TotalPrice
@@ -241,7 +277,7 @@ public class CreateBookingCommandHandler
             AuditActionType.BookingCreated,
             nameof(Booking),
             booking.Id,
-            $"RoomId={booking.RoomId}");
+            $"RoomTypeId={booking.RoomTypeId}");
 
         return new CommandResult<BookingDTO>
         {
@@ -250,9 +286,11 @@ public class CreateBookingCommandHandler
             Response = new BookingDTO
             {
                 Id = booking.Id,
-                RoomId = booking.RoomId,
-                RoomName = room.Name,
-                RoomImageUrl = room.Images
+                RoomId = null,
+                RoomTypeId = booking.RoomTypeId,
+                RoomName = null,
+                RoomTypeName = roomType.Name,
+                RoomImageUrl = representativeRoom.Images
                     .OrderBy(i => i.SortOrder)
                     .Select(i => i.Url)
                     .FirstOrDefault(),

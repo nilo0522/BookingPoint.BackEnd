@@ -33,7 +33,6 @@ public class CreateOfflineBookingCommandHandler
         var dto = request.Booking;
 
         var room = await _context.Rooms
-            .AsNoTracking()
             .Include(r => r.RoomType)
             .Include(r => r.Images.OrderBy(i => i.SortOrder))
             .FirstOrDefaultAsync(
@@ -100,6 +99,7 @@ public class CreateOfflineBookingCommandHandler
         var booking = new Booking
         {
             RoomId = dto.RoomId,
+            RoomTypeId = dto.RoomTypeId ?? room.RoomTypeId,
             UserId = null,
             CheckIn = dto.CheckInDate,
             CheckOut = dto.CheckOutDate,
@@ -111,6 +111,9 @@ public class CreateOfflineBookingCommandHandler
             GuestEmail = dto.GuestEmail,
             GuestPhone = dto.GuestPhone
         };
+
+        // Mark room as Occupied since walk-in is assigned immediately
+        room.Status = RoomStatus.Occupied;
 
         await _context.Bookings.AddAsync(booking, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
@@ -129,7 +132,9 @@ public class CreateOfflineBookingCommandHandler
             {
                 Id = booking.Id,
                 RoomId = booking.RoomId,
+                RoomTypeId = booking.RoomTypeId,
                 RoomName = room.Name,
+                RoomTypeName = room.RoomType.Name,
                 RoomImageUrl = room.Images
                     .OrderBy(i => i.SortOrder)
                     .Select(i => i.Url)

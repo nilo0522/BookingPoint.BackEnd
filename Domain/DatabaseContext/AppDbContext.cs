@@ -38,6 +38,7 @@ public class AppDbContext
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<RefundRequest> RefundRequests => Set<RefundRequest>();
     public DbSet<CompanyFolio> CompanyFolios => Set<CompanyFolio>();
+    public DbSet<CompanyFolioTransaction> CompanyFolioTransactions => Set<CompanyFolioTransaction>();
     public DbSet<CompanyFolioItem> CompanyFolioItems => Set<CompanyFolioItem>();
     public DbSet<WebsiteSetting> WebsiteSettings => Set<WebsiteSetting>();
     public DbSet<HeroSlide> HeroSlides => Set<HeroSlide>();

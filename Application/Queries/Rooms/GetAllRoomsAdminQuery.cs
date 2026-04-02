@@ -65,7 +65,8 @@ public class GetAllRoomsAdminQueryHandler
         var relevantBookings = await _context.Bookings
             .AsNoTracking()
             .Include(b => b.User)
-            .Where(b => roomIds.Contains(b.RoomId)
+            .Where(b => b.RoomId != null
+                && roomIds.Contains(b.RoomId.Value)
                 && b.Status != Domain.Enums.BookingStatus.Cancelled
                 && b.CheckOut >= now)
             .OrderBy(b => b.CheckIn)
@@ -84,7 +85,9 @@ public class GetAllRoomsAdminQueryHandler
             })
             .ToListAsync(cancellationToken);
 
-        var bookingsByRoom = relevantBookings.GroupBy(b => b.RoomId)
+        var bookingsByRoom = relevantBookings
+            .Where(b => b.RoomId != null)
+            .GroupBy(b => b.RoomId!.Value)
             .ToDictionary(g => g.Key, g => g.ToList());
 
         var items = rooms.Select(r =>

@@ -56,6 +56,7 @@ public class GetAllCompanyFoliosQueryHandler
                 Subtotal = f.Subtotal,
                 Total = f.Total,
                 AmountPayable = f.AmountPayable,
+                TransactionCount = f.Transactions.Count(),
                 CreatedByName = f.CreatedByUser != null
                     ? (f.CreatedByUser.FirstName + " " + f.CreatedByUser.LastName).Trim()
                     : null,

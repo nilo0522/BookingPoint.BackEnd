@@ -22,5 +22,13 @@ public sealed class CompanyFolioItemConfiguration
             .HasPrecision(10, 2);
 
         builder.HasIndex(i => i.CompanyFolioId);
+        builder.HasIndex(i => i.CompanyFolioTransactionId);
+
+        // Belongs to a transaction (cascade set in TransactionConfiguration)
+        // Relationship also maintained via CompanyFolio for direct queries
+        builder.HasOne(i => i.CompanyFolio)
+            .WithMany(f => f.Items)
+            .HasForeignKey(i => i.CompanyFolioId)
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

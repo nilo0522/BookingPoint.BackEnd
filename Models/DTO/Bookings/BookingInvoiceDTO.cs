@@ -9,8 +9,8 @@ public sealed class BookingInvoiceDTO
     public string? GuestAddress { get; set; }
 
     // Room details
-    public string RoomName { get; set; } = string.Empty;
-    public string? RoomTypeName { get; set; }
+    public string? RoomName { get; set; }
+    public string RoomTypeName { get; set; } = string.Empty;
 
     // Stay details
     public DateTimeOffset CheckIn { get; set; }

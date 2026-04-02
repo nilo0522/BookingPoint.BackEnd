@@ -48,6 +48,12 @@ public sealed class BookingConfiguration
         builder.HasOne(b => b.Room)
             .WithMany(r => r.Bookings)
             .HasForeignKey(b => b.RoomId)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(b => b.RoomType)
+            .WithMany()
+            .HasForeignKey(b => b.RoomTypeId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(b => b.User)

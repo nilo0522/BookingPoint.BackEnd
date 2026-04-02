@@ -37,7 +37,6 @@ public class UpdateCompanyFolioCommandHandler
         CancellationToken cancellationToken)
     {
         var folio = await _context.CompanyFolios
-            .Include(f => f.Items)
             .FirstOrDefaultAsync(
                 f => f.Id == request.Id,
                 cancellationToken);
@@ -53,45 +52,11 @@ public class UpdateCompanyFolioCommandHandler
 
         var dto = request.Folio;
 
-        // Update scalar fields
+        // Update only the basic guest/company info fields
         folio.GuestName = dto.GuestName.Trim();
-        folio.NumberOfGuests = dto.NumberOfGuests;
         folio.CompanyName = dto.CompanyName.Trim();
         folio.ContactNumber = dto.ContactNumber?.Trim();
         folio.Address = dto.Address?.Trim();
-        folio.BillingArrangement = dto.BillingArrangement?.Trim();
-        folio.Remarks = dto.Remarks?.Trim();
-        folio.LessDeposit = dto.LessDeposit;
-        folio.IncidentalFee = dto.IncidentalFee;
-
-        // Replace items — remove old, add new
-        _context.CompanyFolioItems.RemoveRange(folio.Items);
-
-        var sortOrder = 0;
-        foreach (var item in dto.Items)
-        {
-            folio.Items.Add(new CompanyFolioItem
-            {
-                ChargeDate = item.ChargeDate,
-                ChargeDescription = item.ChargeDescription.Trim(),
-                ReferenceNumber = item.ReferenceNumber?.Trim(),
-                Amount = item.Amount,
-                SortOrder = item.SortOrder > 0 ? item.SortOrder : sortOrder++,
-            });
-        }
-
-        // Recompute totals
-        var subtotal = dto.Items.Sum(i => i.Amount);
-        var serviceCharge = Math.Round(subtotal * 0.10m, 2);
-        var vatAmount = Math.Round((subtotal + serviceCharge) * 0.12m, 2);
-        var total = subtotal + serviceCharge + vatAmount;
-        var amountPayable = total - dto.LessDeposit + dto.IncidentalFee;
-
-        folio.Subtotal = subtotal;
-        folio.ServiceCharge = serviceCharge;
-        folio.VatAmount = vatAmount;
-        folio.Total = total;
-        folio.AmountPayable = amountPayable;
 
         await _context.SaveChangesAsync(cancellationToken);
 
@@ -140,18 +105,7 @@ public class UpdateCompanyFolioCommandHandler
                 CreatedByName = creatorName,
                 CreatedAt = folio.CreatedAt,
                 UpdatedAt = folio.UpdatedAt,
-                Items = folio.Items
-                    .OrderBy(i => i.SortOrder)
-                    .Select(i => new CompanyFolioItemDTO
-                    {
-                        Id = i.Id,
-                        ChargeDate = i.ChargeDate,
-                        ChargeDescription = i.ChargeDescription,
-                        ReferenceNumber = i.ReferenceNumber,
-                        Amount = i.Amount,
-                        SortOrder = i.SortOrder,
-                    })
-                    .ToList()
+                Items = new List<CompanyFolioItemDTO>()
             }
         };
     }

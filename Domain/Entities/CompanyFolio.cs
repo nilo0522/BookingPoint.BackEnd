@@ -25,5 +25,6 @@ public sealed class CompanyFolio : BaseEntity
 
     // Navigation
     public ApplicationUser? CreatedByUser { get; set; }
+    public ICollection<CompanyFolioTransaction> Transactions { get; set; } = [];
     public ICollection<CompanyFolioItem> Items { get; set; } = [];
 }
