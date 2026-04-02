@@ -4,8 +4,12 @@ using HotelBooking.API.Application.Commands.Bookings;
 using HotelBooking.API.Domain.Entities;
 using HotelBooking.API.Domain.Enums;
 using HotelBooking.API.Models.DTO.Bookings;
+using HotelBooking.API.Services.AuditServices;
 using HotelBooking.API.Services.AuthServices;
+using HotelBooking.API.Services.NotificationServices;
 using HotelBooking.Tests.Helpers;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace HotelBooking.Tests.Bookings;
@@ -13,6 +17,26 @@ namespace HotelBooking.Tests.Bookings;
 public class CreateBookingCommandHandlerTests
 {
     private const string UserId = "user-1";
+
+    private static CreateBookingCommandHandler CreateHandler(
+        HotelBooking.API.Domain.DatabaseContext.AppDbContext context,
+        Mock<ICurrentUserService> currentUser)
+    {
+        var userManager = new Mock<UserManager<ApplicationUser>>(
+            new Mock<IUserStore<ApplicationUser>>().Object,
+            null!, null!, null!, null!, null!, null!, null!, null!);
+        var notification = new Mock<INotificationService>();
+        var audit = new Mock<IAuditService>();
+        var logger = new Mock<ILogger<CreateBookingCommandHandler>>();
+
+        return new CreateBookingCommandHandler(
+            context,
+            currentUser.Object,
+            userManager.Object,
+            notification.Object,
+            audit.Object,
+            logger.Object);
+    }
 
     private static Room SeedRoom(int id = 1, decimal price = 2500m, int maxGuests = 3)
     {
@@ -40,10 +64,10 @@ public class CreateBookingCommandHandlerTests
         var currentUser = new Mock<ICurrentUserService>();
         currentUser.Setup(c => c.UserId).Returns((string?)null);
 
-        var handler = new CreateBookingCommandHandler(context, currentUser.Object);
+        var handler = CreateHandler(context, currentUser);
         var command = new CreateBookingCommand(new CreateBookingDTO
         {
-            RoomId = 1,
+            RoomTypeId = 1,
             CheckInDate = DateTimeOffset.UtcNow.AddDays(1),
             CheckOutDate = DateTimeOffset.UtcNow.AddDays(3),
             GuestCount = 1
@@ -52,55 +76,49 @@ public class CreateBookingCommandHandlerTests
         var result = await handler.Handle(command, CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
-        result.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        result.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
     [Fact]
-    public async Task Handle_CheckOutBeforeCheckIn_ReturnsBadRequest()
+    public async Task Validator_CheckOutBeforeCheckIn_HasValidationError()
     {
-        await using var context = TestDbContextFactory.Create(UserId);
-
         var currentUser = new Mock<ICurrentUserService>();
-        currentUser.Setup(c => c.UserId).Returns(UserId);
+        currentUser.Setup(c => c.IsAuthenticated).Returns(true);
 
-        var handler = new CreateBookingCommandHandler(context, currentUser.Object);
+        var validator = new HotelBooking.API.Application.Validators.Bookings.CreateBookingValidator(currentUser.Object);
         var command = new CreateBookingCommand(new CreateBookingDTO
         {
-            RoomId = 1,
+            RoomTypeId = 1,
             CheckInDate = DateTimeOffset.UtcNow.AddDays(5),
             CheckOutDate = DateTimeOffset.UtcNow.AddDays(2),
             GuestCount = 1
         });
 
-        var result = await handler.Handle(command, CancellationToken.None);
+        var result = await validator.ValidateAsync(command);
 
-        result.IsSuccess.Should().BeFalse();
-        result.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        result.Errors.Should().Contain(e => e.Contains("Check-out date must be after"));
+        result.IsValid.Should().BeFalse();
+        result.Errors.Should().Contain(e => e.ErrorMessage.Contains("Check-out date must be after"));
     }
 
     [Fact]
-    public async Task Handle_CheckInInPast_ReturnsBadRequest()
+    public async Task Validator_CheckInInPast_HasValidationError()
     {
-        await using var context = TestDbContextFactory.Create(UserId);
-
         var currentUser = new Mock<ICurrentUserService>();
-        currentUser.Setup(c => c.UserId).Returns(UserId);
+        currentUser.Setup(c => c.IsAuthenticated).Returns(true);
 
-        var handler = new CreateBookingCommandHandler(context, currentUser.Object);
+        var validator = new HotelBooking.API.Application.Validators.Bookings.CreateBookingValidator(currentUser.Object);
         var command = new CreateBookingCommand(new CreateBookingDTO
         {
-            RoomId = 1,
+            RoomTypeId = 1,
             CheckInDate = DateTimeOffset.UtcNow.AddDays(-2),
             CheckOutDate = DateTimeOffset.UtcNow.AddDays(1),
             GuestCount = 1
         });
 
-        var result = await handler.Handle(command, CancellationToken.None);
+        var result = await validator.ValidateAsync(command);
 
-        result.IsSuccess.Should().BeFalse();
-        result.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        result.Errors.Should().Contain(e => e.Contains("past"));
+        result.IsValid.Should().BeFalse();
+        result.Errors.Should().Contain(e => e.ErrorMessage.Contains("past"));
     }
 
     [Fact]
@@ -110,11 +128,12 @@ public class CreateBookingCommandHandlerTests
 
         var currentUser = new Mock<ICurrentUserService>();
         currentUser.Setup(c => c.UserId).Returns(UserId);
+        currentUser.Setup(c => c.IsAuthenticated).Returns(true);
 
-        var handler = new CreateBookingCommandHandler(context, currentUser.Object);
+        var handler = CreateHandler(context, currentUser);
         var command = new CreateBookingCommand(new CreateBookingDTO
         {
-            RoomId = 999,
+            RoomTypeId = 999,
             CheckInDate = DateTimeOffset.UtcNow.AddDays(1),
             CheckOutDate = DateTimeOffset.UtcNow.AddDays(3),
             GuestCount = 1
@@ -138,11 +157,12 @@ public class CreateBookingCommandHandlerTests
 
         var currentUser = new Mock<ICurrentUserService>();
         currentUser.Setup(c => c.UserId).Returns(UserId);
+        currentUser.Setup(c => c.IsAuthenticated).Returns(true);
 
-        var handler = new CreateBookingCommandHandler(context, currentUser.Object);
+        var handler = CreateHandler(context, currentUser);
         var command = new CreateBookingCommand(new CreateBookingDTO
         {
-            RoomId = 1,
+            RoomTypeId = 1,
             CheckInDate = DateTimeOffset.UtcNow.AddDays(1),
             CheckOutDate = DateTimeOffset.UtcNow.AddDays(3),
             GuestCount = 5
@@ -167,6 +187,7 @@ public class CreateBookingCommandHandlerTests
         {
             Id = 100,
             RoomId = 1,
+            RoomTypeId = 1,
             UserId = "other-user",
             CheckIn = DateTimeOffset.UtcNow.AddDays(2),
             CheckOut = DateTimeOffset.UtcNow.AddDays(5),
@@ -178,11 +199,12 @@ public class CreateBookingCommandHandlerTests
 
         var currentUser = new Mock<ICurrentUserService>();
         currentUser.Setup(c => c.UserId).Returns(UserId);
+        currentUser.Setup(c => c.IsAuthenticated).Returns(true);
 
-        var handler = new CreateBookingCommandHandler(context, currentUser.Object);
+        var handler = CreateHandler(context, currentUser);
         var command = new CreateBookingCommand(new CreateBookingDTO
         {
-            RoomId = 1,
+            RoomTypeId = 1,
             CheckInDate = DateTimeOffset.UtcNow.AddDays(1),
             CheckOutDate = DateTimeOffset.UtcNow.AddDays(4),
             GuestCount = 1
@@ -192,7 +214,7 @@ public class CreateBookingCommandHandlerTests
 
         result.IsSuccess.Should().BeFalse();
         result.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        result.Errors.Should().Contain(e => e.Contains("already booked"));
+        result.Errors.Should().Contain(e => e.Contains("No rooms available"));
     }
 
     [Fact]
@@ -207,15 +229,16 @@ public class CreateBookingCommandHandlerTests
 
         var currentUser = new Mock<ICurrentUserService>();
         currentUser.Setup(c => c.UserId).Returns(UserId);
+        currentUser.Setup(c => c.IsAuthenticated).Returns(true);
 
-        var handler = new CreateBookingCommandHandler(context, currentUser.Object);
+        var handler = CreateHandler(context, currentUser);
         var checkIn = DateTimeOffset.UtcNow.AddDays(1);
         var checkOut = DateTimeOffset.UtcNow.AddDays(4);
         var expectedNights = (checkOut.Date - checkIn.Date).Days;
 
         var command = new CreateBookingCommand(new CreateBookingDTO
         {
-            RoomId = 1,
+            RoomTypeId = 1,
             CheckInDate = checkIn,
             CheckOutDate = checkOut,
             GuestCount = 2,
@@ -227,7 +250,7 @@ public class CreateBookingCommandHandlerTests
         result.IsSuccess.Should().BeTrue();
         result.StatusCode.Should().Be(HttpStatusCode.Created);
         result.Response.Should().NotBeNull();
-        result.Response!.RoomId.Should().Be(1);
+        result.Response!.RoomId.Should().BeNull();
         result.Response.TotalPrice.Should().Be(expectedNights * 2000m);
         result.Response.GuestCount.Should().Be(2);
         result.Response.Status.Should().Be("Pending");
@@ -250,6 +273,7 @@ public class CreateBookingCommandHandlerTests
         {
             Id = 100,
             RoomId = 1,
+            RoomTypeId = 1,
             UserId = "other-user",
             CheckIn = DateTimeOffset.UtcNow.AddDays(2),
             CheckOut = DateTimeOffset.UtcNow.AddDays(5),
@@ -261,11 +285,12 @@ public class CreateBookingCommandHandlerTests
 
         var currentUser = new Mock<ICurrentUserService>();
         currentUser.Setup(c => c.UserId).Returns(UserId);
+        currentUser.Setup(c => c.IsAuthenticated).Returns(true);
 
-        var handler = new CreateBookingCommandHandler(context, currentUser.Object);
+        var handler = CreateHandler(context, currentUser);
         var command = new CreateBookingCommand(new CreateBookingDTO
         {
-            RoomId = 1,
+            RoomTypeId = 1,
             CheckInDate = DateTimeOffset.UtcNow.AddDays(2),
             CheckOutDate = DateTimeOffset.UtcNow.AddDays(5),
             GuestCount = 1

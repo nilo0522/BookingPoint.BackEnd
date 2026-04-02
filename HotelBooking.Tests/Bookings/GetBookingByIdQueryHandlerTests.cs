@@ -62,7 +62,7 @@ public class GetBookingByIdQueryHandlerTests
 
         context.Bookings.Add(new Booking
         {
-            Id = 1, RoomId = 1, UserId = "other-user",
+            Id = 1, RoomId = 1, RoomTypeId = 1, UserId = "other-user",
             CheckIn = DateTimeOffset.UtcNow.AddDays(1),
             CheckOut = DateTimeOffset.UtcNow.AddDays(3),
             GuestCount = 1, TotalPrice = 4000, Status = BookingStatus.Confirmed
@@ -106,7 +106,7 @@ public class GetBookingByIdQueryHandlerTests
 
         context.Bookings.Add(new Booking
         {
-            Id = 1, RoomId = 1, UserId = UserId,
+            Id = 1, RoomId = 1, RoomTypeId = 1, UserId = UserId,
             CheckIn = checkIn, CheckOut = checkOut,
             GuestCount = 2, TotalPrice = expectedNights * 3500m,
             Status = BookingStatus.Confirmed,

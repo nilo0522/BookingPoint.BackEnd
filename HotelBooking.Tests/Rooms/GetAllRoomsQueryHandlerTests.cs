@@ -1,6 +1,7 @@
 using System.Net;
 using FluentAssertions;
 using HotelBooking.API.Application.Queries.Rooms;
+using HotelBooking.API.Common.Pagination;
 using HotelBooking.API.Domain.Entities;
 using HotelBooking.API.Domain.Enums;
 using HotelBooking.Tests.Helpers;
@@ -9,6 +10,8 @@ namespace HotelBooking.Tests.Rooms;
 
 public class GetAllRoomsQueryHandlerTests
 {
+    private static GetAllRoomsQuery DefaultQuery() =>
+        new(new PaginationParams(), null, null, null, null, null, null, null);
     [Fact]
     public async Task Handle_ReturnsOnlyAvailableRooms()
     {
@@ -43,12 +46,12 @@ public class GetAllRoomsQueryHandlerTests
         await context.SaveChangesAsync();
 
         var handler = new GetAllRoomsQueryHandler(context);
-        var result = await handler.Handle(new GetAllRoomsQuery(), CancellationToken.None);
+        var result = await handler.Handle(DefaultQuery(), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         result.StatusCode.Should().Be(HttpStatusCode.OK);
-        result.Response.Should().HaveCount(2);
-        result.Response!.Should().OnlyContain(r => r.Status == "Available");
+        result.Response!.Items.Should().HaveCount(2);
+        result.Response!.Items.Should().OnlyContain(r => r.Status == "Available");
     }
 
     [Fact]
@@ -76,10 +79,10 @@ public class GetAllRoomsQueryHandlerTests
         await context.SaveChangesAsync();
 
         var handler = new GetAllRoomsQueryHandler(context);
-        var result = await handler.Handle(new GetAllRoomsQuery(), CancellationToken.None);
+        var result = await handler.Handle(DefaultQuery(), CancellationToken.None);
 
-        result.Response![0].Name.Should().Be("Cheap");
-        result.Response[1].Name.Should().Be("Expensive");
+        result.Response!.Items[0].Name.Should().Be("Cheap");
+        result.Response.Items[1].Name.Should().Be("Expensive");
     }
 
     [Fact]
@@ -104,9 +107,9 @@ public class GetAllRoomsQueryHandlerTests
         await context.SaveChangesAsync();
 
         var handler = new GetAllRoomsQueryHandler(context);
-        var result = await handler.Handle(new GetAllRoomsQuery(), CancellationToken.None);
+        var result = await handler.Handle(DefaultQuery(), CancellationToken.None);
 
-        result.Response![0].ImageUrl.Should().Be("https://img.test/first.jpg");
+        result.Response!.Items[0].ImageUrl.Should().Be("https://img.test/first.jpg");
     }
 
     [Fact]
@@ -128,8 +131,8 @@ public class GetAllRoomsQueryHandlerTests
         await context.SaveChangesAsync();
 
         var handler = new GetAllRoomsQueryHandler(context);
-        var result = await handler.Handle(new GetAllRoomsQuery(), CancellationToken.None);
+        var result = await handler.Handle(DefaultQuery(), CancellationToken.None);
 
-        result.Response.Should().BeEmpty();
+        result.Response!.Items.Should().BeEmpty();
     }
 }

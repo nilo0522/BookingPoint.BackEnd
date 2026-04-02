@@ -53,21 +53,21 @@ public class GetMyBookingsQueryHandlerTests
         context.Bookings.AddRange(
             new Booking
             {
-                Id = 1, RoomId = 1, UserId = UserId,
+                Id = 1, RoomId = 1, RoomTypeId = 1, UserId = UserId,
                 CheckIn = DateTimeOffset.UtcNow.AddDays(1),
                 CheckOut = DateTimeOffset.UtcNow.AddDays(3),
                 GuestCount = 2, TotalPrice = 4000, Status = BookingStatus.Confirmed
             },
             new Booking
             {
-                Id = 2, RoomId = 1, UserId = "other-user",
+                Id = 2, RoomId = 1, RoomTypeId = 1, UserId = "other-user",
                 CheckIn = DateTimeOffset.UtcNow.AddDays(5),
                 CheckOut = DateTimeOffset.UtcNow.AddDays(7),
                 GuestCount = 1, TotalPrice = 2000, Status = BookingStatus.Pending
             },
             new Booking
             {
-                Id = 3, RoomId = 1, UserId = UserId,
+                Id = 3, RoomId = 1, RoomTypeId = 1, UserId = UserId,
                 CheckIn = DateTimeOffset.UtcNow.AddDays(10),
                 CheckOut = DateTimeOffset.UtcNow.AddDays(12),
                 GuestCount = 1, TotalPrice = 2000, Status = BookingStatus.Pending
@@ -117,7 +117,7 @@ public class GetMyBookingsQueryHandlerTests
 
         context.Bookings.Add(new Booking
         {
-            Id = 1, RoomId = 1, UserId = UserId,
+            Id = 1, RoomId = 1, RoomTypeId = 1, UserId = UserId,
             CheckIn = DateTimeOffset.UtcNow.AddDays(1),
             CheckOut = DateTimeOffset.UtcNow.AddDays(2),
             GuestCount = 1, TotalPrice = 3000, Status = BookingStatus.Pending
@@ -128,7 +128,7 @@ public class GetMyBookingsQueryHandlerTests
         dateTimeMock.Setup(d => d.UtcNow).Returns(DateTimeOffset.UtcNow.AddHours(-1));
         context.Bookings.Add(new Booking
         {
-            Id = 2, RoomId = 1, UserId = UserId,
+            Id = 2, RoomId = 1, RoomTypeId = 1, UserId = UserId,
             CheckIn = DateTimeOffset.UtcNow.AddDays(5),
             CheckOut = DateTimeOffset.UtcNow.AddDays(6),
             GuestCount = 1, TotalPrice = 3000, Status = BookingStatus.Pending
