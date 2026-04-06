@@ -77,6 +77,14 @@ namespace HotelBooking.API.Migrations
                 columns: new[] { "CompanyFolioId", "TransactionNumber" },
                 unique: true);
 
+            // Remove any existing CompanyFolioItems that would violate the new FK
+            // (they have CompanyFolioTransactionId = 0 which doesn't exist)
+            migrationBuilder.Sql(@"
+                DELETE FROM CompanyFolioItems
+                WHERE CompanyFolioTransactionId = 0
+                  OR CompanyFolioTransactionId NOT IN (SELECT Id FROM CompanyFolioTransactions)
+            ");
+
             migrationBuilder.AddForeignKey(
                 name: "FK_CompanyFolioItems_CompanyFolioTransactions_CompanyFolioTransactionId",
                 table: "CompanyFolioItems",

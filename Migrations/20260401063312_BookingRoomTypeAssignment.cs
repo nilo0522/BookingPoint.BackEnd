@@ -34,6 +34,21 @@ namespace HotelBooking.API.Migrations
                 WHERE b.RoomId IS NOT NULL
             ");
 
+            // Fix any bookings still with RoomTypeId = 0 (e.g. RoomId was NULL)
+            // Assign them to the first available RoomType to satisfy the FK constraint
+            migrationBuilder.Sql(@"
+                UPDATE Bookings
+                SET RoomTypeId = (SELECT TOP 1 Id FROM RoomTypes ORDER BY Id)
+                WHERE RoomTypeId = 0
+                  AND EXISTS (SELECT 1 FROM RoomTypes)
+            ");
+
+            // Delete any remaining orphaned bookings if no RoomTypes exist at all
+            migrationBuilder.Sql(@"
+                DELETE FROM Bookings
+                WHERE RoomTypeId = 0
+            ");
+
             migrationBuilder.CreateIndex(
                 name: "IX_Bookings_RoomTypeId",
                 table: "Bookings",
