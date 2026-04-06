@@ -115,18 +115,14 @@ public class HandlePaymentCallbackCommandHandler
                     payment.Status = PaymentStatus.Completed;
                     payment.PaidAt = DateTimeOffset.UtcNow;
 
-                    // Auto-confirm booking when payment succeeds — only from Pending
-                    if (payment.Booking.Status == BookingStatus.Pending)
-                    {
-                        payment.Booking.Status = BookingStatus.Confirmed;
-                    }
-
+                    // Booking stays in Pending — admin/front desk confirms manually
                     _logger.LogInformation(
-                        "Payment completed for Booking #{BookingId}, OperationId {OperationId}, Amount {Amount} {Currency}",
+                        "Payment completed for Booking #{BookingId}, OperationId {OperationId}, Amount {Amount} {Currency}. Booking remains {BookingStatus} until confirmed by staff.",
                         payment.BookingId,
                         operationId,
                         payment.Amount,
-                        payment.Currency);
+                        payment.Currency,
+                        payment.Booking.Status);
                     break;
 
                 case ICorePaymentStatus.Fail:
