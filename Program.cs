@@ -43,11 +43,12 @@ app.UseAuthorization();
 app.UseRateLimiter();
 app.MapControllers();
 
-// Apply migrations + seed data in development
+// Apply pending migrations on startup (all environments)
+await app.ApplyMigrationsAsync();
+
+// Seed data in development only
 if (app.Environment.IsDevelopment())
 {
-    await app.ApplyMigrationsAsync();
-
     using var scope = app.Services.CreateScope();
     var services = scope.ServiceProvider;
     await Seed.InitializeAsync(
